@@ -1,9 +1,12 @@
 --[[
-    CYBER//VEX — SAILOR PIECE (Gojo / Limitless High-Contrast Edition, No Black Fills)
-    Single AutoFarm Panel | Level -> Quest Giver -> Assess Quest Target -> Kill
-    Proximity Damage (No AutoFarm) | Above 15-20 Studs | Auto Dodge | Independent Tower
-    Quests Sub-Tabs: MELEE (King of Heroes, Strongest of History, Extra),
-                     SWORDS (Shadow, AntiMagic, Extra), ACCESSORIES (Extra)
+    CYBER//VEX — SAILOR PIECE (Gojo / Limitless Complete Edition)
+    - Auto Farm: Level -> Quest Giver (Max Lv: Sea 1 & Sea 2 Last Givers) -> Parse NPC -> Above (15-20st) -> Kill
+    - Infinite Tower: Independent wave/NPC clear (no Auto Farm needed)
+    - Proximity Damage: Damages nearby NPCs even with Auto Farm OFF
+    - Auto Dodge: Evades nearby NPC attack animations
+    - Skills: Z, X, C, V, F across Melee, Sword, and Power tools
+    - Quests: Inventory-checked MELEE (28), SWORDS (24), ACCESSORIES (35) + active Auto-Get routing
+    - Visuals: Gojo themes/styles, panel sizes, YT Mode, FPS, draggable toggle, zero black fills
 ]]
 
 local Players = game:GetService("Players")
@@ -20,202 +23,113 @@ if not LocalPlayer then
 	LocalPlayer = Players.LocalPlayer
 end
 
-local Camera = Workspace.CurrentCamera
-if not Camera then
-	Workspace:GetPropertyChangedSignal("CurrentCamera"):Wait()
-	Camera = Workspace.CurrentCamera
-end
+local Camera = Workspace.CurrentCamera or Workspace:WaitForChild("Camera")
 
+-- Optional Roblox decal IDs ("rbxassetid://...")
 local GOJO_SIDEBAR_ASSET_ID = ""
 local GOJO_BG_ASSET_ID = ""
-local SAILOR_PIECE_PLACE_IDS = {}
 local MAX_LEVEL = 20000
 
-local REDEEM_CODES = {
-	"NARUTOXSASUKE", "SHINOBIUPDATE", "UZUMAKI", "UCHIHA",
-	"SORRYFORWAIT", "RIMURUUPDATE", "BIGBUGFIXX",
+-- ================= CATALOGS =================
+local MELEE_ITEMS = {
+	"Yuji", "Gojo", "Sukuna", "Qin Shi", "Alucard", "Strongest of Today",
+	"Strongest in History", "Madoka", "Gilgamesh", "Anos", "Saber Alter",
+	"Blessed Maiden", "Madara", "Kokushibo", "The World", "Cosmic Being",
+	"Strongest Shinobi", "Moon Slayer", "Spirit Warrior", "Black Reaper",
+	"King of Heroes", "King of Heroes V2", "Demon King", "Corrupted Excalibur",
+	"Dante", "Toji", "Broly", "Slime V2",
 }
 
-local function isAllowedPlace()
-	if next(SAILOR_PIECE_PLACE_IDS) == nil then return true end
-	return SAILOR_PIECE_PLACE_IDS[game.PlaceId] == true
-end
-if not isAllowedPlace() then return end
-
--- ================= LEVEL -> QUEST GIVER MAPPING =================
-local LEVEL_QUEST_GIVERS = {
-	{ minLv = 0,     maxLv = 249,    sea = 1, island = "Starter Island",   giver = "Thief Hunter",    mobHint = "Thief" },
-	{ minLv = 250,   maxLv = 749,    sea = 1, island = "Jungle Island",    giver = "Monkey Hunter",   mobHint = "Monkey" },
-	{ minLv = 750,   maxLv = 1499,   sea = 1, island = "Desert Island",    giver = "Desert Bandit",   mobHint = "Desert" },
-	{ minLv = 1500,  maxLv = 2999,   sea = 1, island = "Snow Island",      giver = "Frost Rogue",     mobHint = "Frost" },
-	{ minLv = 3000,  maxLv = 4999,   sea = 1, island = "Shibuya Station",  giver = "Sorcerer Hunter", mobHint = "Sorcerer" },
-	{ minLv = 5000,  maxLv = 6249,   sea = 1, island = "Hollow Island",    giver = "Hollow Hunter",   mobHint = "Hollow" },
-	{ minLv = 6250,  maxLv = 7999,   sea = 1, island = "Shinjuku Island",  giver = "Strong Sorcerer", mobHint = "Curse" },
-	{ minLv = 8000,  maxLv = 8999,   sea = 1, island = "Slime Island",     giver = "Slime Warrior",   mobHint = "Slime" },
-	{ minLv = 9000,  maxLv = 9999,   sea = 1, island = "Academy Island",   giver = "Academy Quest",   mobHint = "Student" },
-	{ minLv = 10000, maxLv = 10749,  sea = 1, island = "Judgement Island", giver = "Blade Masters",   mobHint = "Blade" },
-	{ minLv = 10750, maxLv = 11499,  sea = 1, island = "Soul Society",     giver = "Quincy Quest",    mobHint = "Quincy" },
-	{ minLv = 11500, maxLv = 11999,  sea = 1, island = "Ninja Island",     giver = "Ninja Slayer",    mobHint = "Ninja" },
-	{ minLv = 12000, maxLv = 12749,  sea = 1, island = "Lawless Island",   giver = "Arena Fighter",   mobHint = "Arena" },
-	{ minLv = 12750, maxLv = 13499,  sea = 2, island = "Sea 2 Starter",    giver = "Delinquent",      mobHint = "Delinquent" },
-	{ minLv = 13500, maxLv = 14499,  sea = 2, island = "Bizarre Island",   giver = "Strong Bandit",   mobHint = "Bandit" },
-	{ minLv = 14500, maxLv = 15999,  sea = 2, island = "Punch Island",     giver = "Fast Ninja",      mobHint = "Ninja" },
-	{ minLv = 16000, maxLv = 17999,  sea = 2, island = "Blue Planet",      giver = "Spirit Fighter",  mobHint = "Spirit" },
-	{ minLv = 18000, maxLv = 18499,  sea = 2, island = "Slayer Island",    giver = "Strong Slayer",   mobHint = "Slayer" },
-	{ minLv = 18500, maxLv = 999999, sea = 2, island = "Isolation Island", giver = "Ghoul Member",    mobHint = "Ghoul" },
+local SWORD_ITEMS = {
+	"Wooden Sword", "Katana", "Dark Blade", "Gryphon", "Excalibur / Saber",
+	"Solo Hunter / Jinwoo", "Manipulator / Aizen", "True Manipulator / True Aizen",
+	"Slime / Rimuru", "Dragon Slayer / Ragna", "Soul Reaper / Ichigo", "Shadow",
+	"Shadow Monarch", "Sin of Pride / Escanor", "Yamato", "Atomic",
+	"Abyssal Empress", "Ice Queen", "Dragon Goddess", "Great Mage",
+	"Anti Magic", "Sun God", "Dual Wielder", "Frost Empress",
 }
 
-local LAST_QUEST_GIVERS = {
-	{ sea = 1, island = "Lawless Island",   giver = "Arena Fighter", mobHint = "Arena" },
-	{ sea = 2, island = "Isolation Island", giver = "Ghoul Member",  mobHint = "Ghoul" },
+local ACCESSORY_ITEMS = {
+	"Gojo Blindfold", "Saber Armor", "Yuji Hair", "Sukuna Collar", "Jinwoo Cape",
+	"Santa Hat", "Ragna Sigil", "Qin Shi Blindfold", "Aizen Haori", "Shadow Cloak",
+	"Alucard Coat", "Divine Wheel", "Gojo Haori", "Hollow Mask", "Slime Wings",
+	"Valentine Heart", "Heart Wings", "Ultimate Wings", "Gilgamesh Armor",
+	"Anos Outfit", "Monarch Armor", "Brisbane Armor", "Frozen Outfit",
+	"Light Outfit", "Ghoul Outfit", "Dual Outfit", "Sun Outfit", "Spirit Outfit",
+	"Demon Wing", "Clover Outfit", "Kraken Armor", "Blossom Outfit",
+	"Cosmic Body", "Easter Ears", "Egg Backpack",
 }
 
--- ================= PALETTES & STYLES (ZERO PURE BLACK FILLS) =================
+local LEVEL_QUESTS = {
+	{ minLv = 0,     maxLv = 249,    sea = 1, giver = "Thief Hunter",    mob = "Thief" },
+	{ minLv = 250,   maxLv = 749,    sea = 1, giver = "Monkey Hunter",   mob = "Monkey" },
+	{ minLv = 750,   maxLv = 1499,   sea = 1, giver = "Desert Bandit",   mob = "Desert" },
+	{ minLv = 1500,  maxLv = 2999,   sea = 1, giver = "Frost Rogue",     mob = "Frost" },
+	{ minLv = 3000,  maxLv = 4999,   sea = 1, giver = "Sorcerer Hunter", mob = "Sorcerer" },
+	{ minLv = 5000,  maxLv = 7999,   sea = 1, giver = "Hollow Hunter",   mob = "Hollow" },
+	{ minLv = 8000,  maxLv = 10999,  sea = 1, giver = "Slime Warrior",   mob = "Slime" },
+	{ minLv = 11000, maxLv = 12749,  sea = 1, giver = "Arena Fighter",   mob = "Arena" },
+	{ minLv = 12750, maxLv = 15999,  sea = 2, giver = "Delinquent",      mob = "Delinquent" },
+	{ minLv = 16000, maxLv = 999999, sea = 2, giver = "Ghoul Member",    mob = "Ghoul" },
+}
+
+local MAX_SEA_GIVERS = {
+	{ sea = 1, giver = "Arena Fighter", mob = "Arena" },
+	{ sea = 2, giver = "Ghoul Member",  mob = "Ghoul" },
+}
+
+local SKILL_KEYS = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
+
+-- ================= GOJO PALETTES & STYLES (ZERO BLACK FILLS) =================
 local PALETTES = {
-	{
-		name = "GOJO_LIMITLESS",
-		accent = Color3.fromRGB(162, 108, 255),
-		glow = Color3.fromRGB(110, 232, 255),
-		shell = Color3.fromRGB(36, 24, 72),
-		card = Color3.fromRGB(52, 36, 98),
-		cardAlt = Color3.fromRGB(68, 48, 122),
-		pillOff = Color3.fromRGB(82, 60, 142),
-	},
-	{
-		name = "SIX_EYES_SKY",
-		accent = Color3.fromRGB(92, 212, 255),
-		glow = Color3.fromRGB(198, 148, 255),
-		shell = Color3.fromRGB(28, 46, 86),
-		card = Color3.fromRGB(40, 64, 114),
-		cardAlt = Color3.fromRGB(54, 82, 138),
-		pillOff = Color3.fromRGB(68, 98, 156),
-	},
-	{
-		name = "HOLLOW_LILAC",
-		accent = Color3.fromRGB(214, 126, 255),
-		glow = Color3.fromRGB(132, 224, 255),
-		shell = Color3.fromRGB(46, 24, 78),
-		card = Color3.fromRGB(64, 36, 104),
-		cardAlt = Color3.fromRGB(84, 48, 132),
-		pillOff = Color3.fromRGB(98, 62, 148),
-	},
+	{ name = "GOJO_LIMITLESS", shell = Color3.fromRGB(34, 22, 74), card = Color3.fromRGB(52, 34, 104), row = Color3.fromRGB(70, 48, 134), accent = Color3.fromRGB(162, 106, 255), glow = Color3.fromRGB(108, 232, 255), off = Color3.fromRGB(92, 68, 156) },
+	{ name = "SIX_EYES_SKY",   shell = Color3.fromRGB(26, 42, 82), card = Color3.fromRGB(38, 60, 110), row = Color3.fromRGB(52, 78, 134), accent = Color3.fromRGB(92, 212, 255),  glow = Color3.fromRGB(198, 148, 255), off = Color3.fromRGB(66, 94, 150) },
+	{ name = "HOLLOW_LILAC",   shell = Color3.fromRGB(44, 22, 76), card = Color3.fromRGB(62, 34, 102), row = Color3.fromRGB(82, 48, 130), accent = Color3.fromRGB(214, 126, 255), glow = Color3.fromRGB(132, 224, 255), off = Color3.fromRGB(98, 60, 146) },
 }
 
-local HUD_STYLES = {
-	{ name = "GOJO_CARD", corner = 16, cardCorner = 11, stroke = 2.0, shellTrans = 0.06, cardTrans = 0.14 },
-	{ name = "LIMITLESS_SOFT", corner = 20, cardCorner = 14, stroke = 2.4, shellTrans = 0.04, cardTrans = 0.10 },
-	{ name = "CRISP_FRAME", corner = 9, cardCorner = 7, stroke = 1.6, shellTrans = 0.10, cardTrans = 0.18 },
+local STYLES = {
+	{ name = "ANIME_CARD",     corner = 16, rowCorner = 8,  stroke = 2.0, shellTrans = 0.05, cardTrans = 0.14 },
+	{ name = "LIMITLESS_SOFT", corner = 20, rowCorner = 11, stroke = 2.5, shellTrans = 0.03, cardTrans = 0.10 },
+	{ name = "CRISP_FRAME",    corner = 8,  rowCorner = 6,  stroke = 1.6, shellTrans = 0.08, cardTrans = 0.18 },
 }
 
 local PANEL_SIZES = {
-	COMPACT = { w = 570, h = 374 },
-	MED = { w = 630, h = 408 },
-	LARGE = { w = 690, h = 440 },
+	COMPACT = UDim2.fromOffset(600, 382),
+	MED     = UDim2.fromOffset(660, 416),
+	LARGE   = UDim2.fromOffset(720, 448),
 }
-local PANEL_SIZE_ORDER = { "COMPACT", "MED", "LARGE" }
-local FARM_STANCES = { "ABOVE", "BEHIND", "ORBIT", "GROUND" }
-local FARM_MODES = { "QUEST+MOB", "BOSS", "NARUTO_SASUKE", "RAID_TOWER", "MOBS_ONLY" }
-local CROSSHAIR_STYLES = { "OFF", "DOT", "CROSS", "RING", "T-SHAPE" }
-local TABS = { "FARM", "QUESTS", "COMBAT", "VISUALS", "SYSTEM" }
+local SIZE_ORDER = { "COMPACT", "MED", "LARGE" }
+local MAX_MODES  = { "CYCLE_BOTH", "SEA1_LAST", "SEA2_LAST" }
+
+local INK  = Color3.fromRGB(0, 0, 0) -- strictly for letter strokes
+local TEXT = Color3.fromRGB(255, 255, 255)
+local ON   = Color3.fromRGB(124, 240, 198)
+local GOLD = Color3.fromRGB(255, 224, 128)
 
 local Config = {
 	AutoFarm = false,
-	AutoQuest = true,
+	InfiniteTower = false,
 	ProximityDamage = true,
 	AutoDodge = true,
-	TowerMode = false,
-	AutoAttack = true,
 	AutoSkills = true,
-	AutoCollect = true,
-	EventPriority = true,
-	FarmModeIndex = 1,
-	StanceIndex = 1,
 	AboveHeight = 18, -- 15-20 studs
-	FarmSpeed = 125,
-	MaxLastIndex = 1,
-	ESP_NPC = false,
-	ESP_Boss = true,
-	ESP_Event = true,
-	CrosshairIndex = 1,
-	ColorCycleEnabled = false,
+	MoveSpeed = 130,
+	MaxModeIndex = 1,
 	PaletteIndex = 1,
 	StyleIndex = 1,
 	SizeIndex = 1,
 	Optimised = false,
 	YTMode = false,
 	ActiveTab = "FARM",
-	QuestSubTab = "MELEE",
-	-- Melee quests
-	GetKingOfHeroes = false,
-	GetStrongestOfHistory = false,
-	ExtraMeleeQuest = false,
-	-- Sword quests
-	GetShadowSword = false,
-	GetAntiMagicSword = false,
-	ExtraSwordQuest = false,
-	-- Accessory quests
-	GetAccessories = false,
-	ExtraAccessoryQuest = false,
+	QuestCategory = "MELEE",
+	AutoGet = {},
 }
 
--- Text colors: pure black (0,0,0) ONLY on ink/strokes/letter contrast; fills are never black
-local INK = Color3.fromRGB(0, 0, 0)
-local WHITE = Color3.fromRGB(255, 255, 255)
-local SOFT = Color3.fromRGB(238, 232, 255)
-local MINT = Color3.fromRGB(130, 255, 205)
-local GOLD = Color3.fromRGB(255, 224, 128)
+for _, n in ipairs(MELEE_ITEMS) do Config.AutoGet["MELEE:" .. n] = false end
+for _, n in ipairs(SWORD_ITEMS) do Config.AutoGet["SWORDS:" .. n] = false end
+for _, n in ipairs(ACCESSORY_ITEMS) do Config.AutoGet["ACCESSORIES:" .. n] = false end
 
-local function resolveGuiParent()
-	if typeof(gethui) == "function" then
-		local ok, hui = pcall(gethui)
-		if ok and typeof(hui) == "Instance" then return hui end
-	end
-	local okCore, coreGui = pcall(function() return game:GetService("CoreGui") end)
-	if okCore and typeof(coreGui) == "Instance" then
-		local okTest = pcall(function() local f = Instance.new("Folder"); f.Parent = coreGui; f:Destroy() end)
-		if okTest then return coreGui end
-	end
-	return LocalPlayer:WaitForChild("PlayerGui")
-end
-
-pcall(function() RunService:UnbindFromRenderStep("CyberVEX_SailorStep") end)
-local guiParent = resolveGuiParent()
-local old = guiParent:FindFirstChild("CyberVEX_GojoHUD")
-if old then pcall(function() old:Destroy() end) end
-
-local connections = {}
-local styledShells, styledCards, styledCardAlts, styledStrokes, styledCorners = {}, {}, {}, {}, {}
-local espBillboards, toggleSwitches, tabButtons, questSubButtons = {}, {}, {}, {}
-local questSubFrames = {}
-local savedVisualState = {}
-local lastToggleTime, lastAttackTime, lastSkillTime, lastDodgeTime, lastQuestCheck, lastRouteTime = 0, 0, 0, 0, 0, 0
-local orbitAngle = 0
-local activeTouches, swipeStarts = {}, {}
-local swipeThreePlus = false
-
-local function track(conn) table.insert(connections, conn); return conn end
-local function make(className, props, parent)
-	local obj = Instance.new(className)
-	for k, v in pairs(props or {}) do obj[k] = v end
-	if obj:IsA("TextLabel") or obj:IsA("TextButton") then
-		obj.TextStrokeColor3 = INK
-		obj.TextStrokeTransparency = 0.25
-	end
-	obj.Parent = parent
-	return obj
-end
-local function addCorner(obj, radius, kind)
-	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, radius or 10); c.Parent = obj
-	if kind then table.insert(styledCorners, { corner = c, kind = kind }) end
-	return c
-end
-local function addStroke(obj, color, thickness, role)
-	local s = Instance.new("UIStroke"); s.Color = color; s.Thickness = thickness or 1.4; s.Parent = obj
-	if role then table.insert(styledStrokes, { stroke = s, role = role }) end
-	return s
-end
-
--- ================= LEVEL, QUEST ASSESSMENT & COMBAT HELPERS =================
+-- ================= HELPERS =================
 local function getRoot(char)
 	if not char then return nil end
 	local r = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
@@ -225,117 +139,188 @@ end
 local function getPlayerLevel()
 	local ls = LocalPlayer:FindFirstChild("leaderstats")
 	if ls then
-		for _, child in ipairs(ls:GetChildren()) do
-			local nl = string.lower(child.Name)
-			if string.find(nl, "level", 1, true) or nl == "lv" or nl == "lvl" then
-				local n = tonumber(child.Value)
-				if n then return math.floor(n) end
+		for _, v in ipairs(ls:GetChildren()) do
+			local n = string.lower(v.Name)
+			if string.find(n, "level", 1, true) or n == "lv" or n == "lvl" then
+				local num = tonumber(v.Value)
+				if num then return math.floor(num) end
 			end
 		end
 	end
-	local attrLv = LocalPlayer:GetAttribute("Level") or LocalPlayer:GetAttribute("Lv")
-	if tonumber(attrLv) then return math.floor(tonumber(attrLv)) end
-	return 1
+	return tonumber(LocalPlayer:GetAttribute("Level")) or 1
 end
 
-local function getQuestGiverForLevel(lv)
+local function splitAliases(entryName)
+	local parts = {}
+	for part in string.gmatch(entryName, "[^/]+") do
+		table.insert(parts, string.lower((part:gsub("^%s+", ""):gsub("%s+$", ""))))
+	end
+	return parts
+end
+
+local function hasInInventory(itemName)
+	local aliases = splitAliases(itemName)
+	local containers = {
+		LocalPlayer:FindFirstChildOfClass("Backpack"),
+		LocalPlayer.Character,
+		LocalPlayer:FindFirstChild("Inventory"),
+		LocalPlayer:FindFirstChild("Data"),
+	}
+	for _, c in ipairs(containers) do
+		if c then
+			for _, obj in ipairs(c:GetDescendants()) do
+				local ol = string.lower(obj.Name)
+				for _, alias in ipairs(aliases) do
+					if alias ~= "" and string.find(ol, alias, 1, true) then return true end
+				end
+			end
+		end
+	end
+	return false
+end
+
+local function getQuestForLevel(lv)
 	if lv >= MAX_LEVEL then
-		local entry = LAST_QUEST_GIVERS[Config.MaxLastIndex] or LAST_QUEST_GIVERS[1]
-		return entry, true
+		local mode = MAX_MODES[Config.MaxModeIndex] or "CYCLE_BOTH"
+		if mode == "SEA1_LAST" then return MAX_SEA_GIVERS[1], true end
+		if mode == "SEA2_LAST" then return MAX_SEA_GIVERS[2], true end
+		local idx = (math.floor(os.clock() / 12) % 2) + 1
+		return MAX_SEA_GIVERS[idx], true
 	end
-	for _, entry in ipairs(LEVEL_QUEST_GIVERS) do
-		if lv >= entry.minLv and lv <= entry.maxLv then return entry, false end
+	for _, q in ipairs(LEVEL_QUESTS) do
+		if lv >= q.minLv and lv <= q.maxLv then return q, false end
 	end
-	return LEVEL_QUEST_GIVERS[1], false
+	return LEVEL_QUESTS[#LEVEL_QUESTS], false
 end
 
-local function assessQuestTargetName()
+local function getActiveAutoGetItem()
+	for key, enabled in pairs(Config.AutoGet) do
+		if enabled then
+			local cat, item = key:match("^([^:]+):(.+)$")
+			if item and not hasInInventory(item) then
+				return item, cat
+			end
+		end
+	end
+	return nil, nil
+end
+
+local function parseQuestNpcFromGui(fallbackMob)
 	local pg = LocalPlayer:FindFirstChild("PlayerGui")
 	if pg then
-		for _, g in ipairs(pg:GetDescendants()) do
-			if g:IsA("TextLabel") and g.Visible and g.Text ~= "" then
-				local t = string.lower(g.Text)
-				if (string.find(t, "defeat", 1, true) or string.find(t, "kill", 1, true) or string.find(t, "quest", 1, true)) and #t < 90 then
-					for _, word in ipairs({ "thief", "monkey", "desert", "frost", "sorcerer", "hollow", "curse", "slime", "student", "blade", "quincy", "ninja", "arena", "delinquent", "bandit", "spirit", "slayer", "ghoul", "boss", "sasuke", "naruto" }) do
-						if string.find(t, word, 1, true) then return word end
+		for _, lbl in ipairs(pg:GetDescendants()) do
+			if lbl:IsA("TextLabel") and lbl.Visible and lbl.Text ~= "" then
+				local t = string.lower(lbl.Text)
+				if (string.find(t, "defeat", 1, true) or string.find(t, "kill", 1, true) or string.find(t, "hunt", 1, true)) and #t < 100 then
+					local captured = t:match("defeat%s+([%a%s%-]+)") or t:match("kill%s+([%a%s%-]+)")
+					if captured then
+						captured = captured:gsub("%s*%b()", ""):gsub("^%s+", ""):gsub("%s+$", "")
+						if #captured >= 2 then return captured end
 					end
 				end
 			end
 		end
 	end
-	local entry = getQuestGiverForLevel(getPlayerLevel())
-	return string.lower(entry.mobHint)
+	return string.lower(fallbackMob)
 end
 
-local function findPartByName(nameHint)
-	local hint = string.lower(tostring(nameHint or ""))
+local function findPartByName(hint)
+	local h = string.lower(tostring(hint or ""))
 	for _, obj in ipairs(Workspace:GetDescendants()) do
-		if (obj:IsA("Model") or obj:IsA("BasePart")) and string.find(string.lower(obj.Name), hint, 1, true) then
+		if (obj:IsA("Model") or obj:IsA("BasePart")) and string.find(string.lower(obj.Name), h, 1, true) then
 			if obj:IsA("Model") then
 				local r = getRoot(obj) or obj:FindFirstChildWhichIsA("BasePart", true)
-				if r then return r.Position end
-			else
-				return obj.Position
+				if r then return r end
+			elseif obj:IsA("BasePart") then
+				return obj
 			end
 		end
 	end
 	return nil
 end
 
-local function moveToward(pos, dt, offset)
+local function findTargetNpc(npcHint, maxDist)
+	local myChar, myRoot = LocalPlayer.Character, getRoot(LocalPlayer.Character)
+	if not myRoot then return nil end
+	local bestRoot, bestScore = nil, math.huge
+	for _, obj in ipairs(Workspace:GetDescendants()) do
+		if obj:IsA("Model") and obj ~= myChar and not Players:GetPlayerFromCharacter(obj) then
+			local hum, r = obj:FindFirstChildOfClass("Humanoid"), getRoot(obj)
+			if hum and r and hum.Health > 0 then
+				local dist = (r.Position - myRoot.Position).Magnitude
+				if not maxDist or dist <= maxDist then
+					local score = dist
+					if npcHint and npcHint ~= "" and not string.find(string.lower(obj.Name), npcHint, 1, true) then
+						score += 2500
+					end
+					if score < bestScore then bestScore = score; bestRoot = r end
+				end
+			end
+		end
+	end
+	return bestRoot
+end
+
+local function moveAbove(targetPos, dt)
 	local root = getRoot(LocalPlayer.Character)
 	if not root then return end
-	local desired = pos + (offset or Vector3.zero)
+	local desired = targetPos + Vector3.new(0, Config.AboveHeight, 0)
 	local delta = desired - root.Position
 	if delta.Magnitude > 1.2 then
-		local step = math.min(delta.Magnitude, Config.FarmSpeed * dt)
+		local step = math.min(delta.Magnitude, Config.MoveSpeed * dt)
 		root.AssemblyLinearVelocity = Vector3.zero
-		root.CFrame = CFrame.lookAt(root.Position + delta.Unit * step, pos)
+		root.CFrame = CFrame.lookAt(root.Position + delta.Unit * step, targetPos)
 	end
 end
 
-local function triggerPrompts()
+local function triggerQuestPrompt(giverName)
 	local root = getRoot(LocalPlayer.Character)
 	if not root then return end
-	for _, desc in ipairs(Workspace:GetDescendants()) do
-		if desc:IsA("ProximityPrompt") and desc.Enabled then
-			local p = desc.Parent and (desc.Parent:IsA("BasePart") and desc.Parent or desc.Parent:FindFirstChildWhichIsA("BasePart", true))
-			if p and (p.Position - root.Position).Magnitude <= 28 then
+	local giverPart = findPartByName(giverName)
+	if giverPart then moveAbove(giverPart.Position, 0.25) end
+	for _, d in ipairs(Workspace:GetDescendants()) do
+		if d:IsA("ProximityPrompt") and d.Enabled then
+			local p = d.Parent and (d.Parent:IsA("BasePart") and d.Parent or d.Parent:FindFirstChildWhichIsA("BasePart", true))
+			if p and (p.Position - root.Position).Magnitude <= 30 then
 				pcall(function()
-					if fireproximityprompt then fireproximityprompt(desc)
-					else desc:InputHoldBegin(); task.delay(0.05, function() pcall(function() desc:InputHoldEnd() end) end) end
+					if fireproximityprompt then fireproximityprompt(d)
+					else d:InputHoldBegin(); task.delay(0.05, function() pcall(function() d:InputHoldEnd() end) end) end
 				end)
 			end
 		end
 	end
 end
 
-local function autoEquipWeapon()
-	local char, backpack = LocalPlayer.Character, LocalPlayer:FindFirstChildOfClass("Backpack")
-	if not char or not backpack or char:FindFirstChildOfClass("Tool") then return end
-	local tool = backpack:FindFirstChildOfClass("Tool")
-	if tool then pcall(function() tool.Parent = char end) end
-end
+local lastAttack, lastSkill, lastDodge, lastQuestStep = 0, 0, 0, 0
+local activeQuestNpc = nil
 
-local function fireMeleeAndSwordSkills(now)
-	if Config.AutoAttack and (now - lastAttackTime >= 0.14) then
-		lastAttackTime = now
+local function fireMeleeSwordPowerSkills(now)
+	if now - lastAttack >= 0.15 then
+		lastAttack = now
 		pcall(function()
 			VirtualInputManager:SendMouseButtonEvent(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5, 0, true, game, 0)
 			task.delay(0.02, function() pcall(function() VirtualInputManager:SendMouseButtonEvent(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5, 0, false, game, 0) end) end)
 		end)
 	end
-	if Config.AutoSkills and (now - lastSkillTime >= 0.95) then
-		lastSkillTime = now
-		for _, kc in ipairs({ Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F, Enum.KeyCode.R, Enum.KeyCode.T, Enum.KeyCode.G }) do
-			pcall(function() VirtualInputManager:SendKeyEvent(true, kc, false, game) end)
-			task.delay(0.02, function() pcall(function() VirtualInputManager:SendKeyEvent(false, kc, false, game) end) end)
+	if Config.AutoSkills and (now - lastSkill >= 0.9) then
+		lastSkill = now
+		local char = LocalPlayer.Character
+		local bp = LocalPlayer:FindFirstChildOfClass("Backpack")
+		local tools = {}
+		if char then for _, t in ipairs(char:GetChildren()) do if t:IsA("Tool") then table.insert(tools, t) end end end
+		if bp then for _, t in ipairs(bp:GetChildren()) do if t:IsA("Tool") then table.insert(tools, t) end end end
+		for _, tool in ipairs(tools) do
+			pcall(function() if tool.Parent ~= char and char then tool.Parent = char end end)
+			for _, kc in ipairs(SKILL_KEYS) do
+				pcall(function() VirtualInputManager:SendKeyEvent(true, kc, false, game) end)
+				task.delay(0.02, function() pcall(function() VirtualInputManager:SendKeyEvent(false, kc, false, game) end) end)
+			end
 		end
 	end
 end
 
 local function performAutoDodge(now)
-	if not Config.AutoDodge or (now - lastDodgeTime < 0.75) then return end
+	if not Config.AutoDodge or (now - lastDodge < 0.75) then return end
 	local myChar, myRoot = LocalPlayer.Character, getRoot(LocalPlayer.Character)
 	if not myRoot then return end
 	for _, obj in ipairs(Workspace:GetDescendants()) do
@@ -350,9 +335,8 @@ local function performAutoDodge(now)
 					end
 				end
 				if attacking then
-					lastDodgeTime = now
-					local side = (myRoot.CFrame.RightVector * 14) + Vector3.new(0, 3, 0)
-					myRoot.CFrame = myRoot.CFrame + side
+					lastDodge = now
+					myRoot.CFrame = myRoot.CFrame + (myRoot.CFrame.RightVector * 14) + Vector3.new(0, 3, 0)
 					pcall(function()
 						VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Q, false, game)
 						task.delay(0.04, function() pcall(function() VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Q, false, game) end) end)
@@ -364,465 +348,272 @@ local function performAutoDodge(now)
 	end
 end
 
-local function findTargetByHint(hintLower, radiusOverride)
-	local myChar, myRoot = LocalPlayer.Character, getRoot(LocalPlayer.Character)
-	if not myRoot then return nil end
-	local bestRoot, bestScore = nil, math.huge
-	for _, obj in ipairs(Workspace:GetDescendants()) do
-		if obj:IsA("Model") and obj ~= myChar and not Players:GetPlayerFromCharacter(obj) then
-			local hum, r = obj:FindFirstChildOfClass("Humanoid"), getRoot(obj)
-			if hum and r and hum.Health > 0 then
-				local dist = (r.Position - myRoot.Position).Magnitude
-				if not radiusOverride or dist <= radiusOverride then
-					local score = dist
-					if hintLower and hintLower ~= "" and not string.find(string.lower(obj.Name), hintLower, 1, true) then
-						score += 2500
-					end
-					if score < bestScore then bestScore = score; bestRoot = r end
-				end
-			end
-		end
-	end
-	return bestRoot
+-- ================= GOJO GUI =================
+local parentGui = (typeof(gethui) == "function" and gethui()) or LocalPlayer:WaitForChild("PlayerGui")
+local old = parentGui:FindFirstChild("CyberVEX_GojoSailor")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "CyberVEX_GojoSailor"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = parentGui
+
+local function makeText(className, props, parent)
+	local o = Instance.new(className)
+	for k, v in pairs(props) do o[k] = v end
+	o.TextStrokeColor3 = INK
+	o.TextStrokeTransparency = 0.2
+	o.Parent = parent
+	return o
 end
 
-local function moveStance(targetPos, dt)
-	local stance = FARM_STANCES[Config.StanceIndex] or "ABOVE"
-	local off = Vector3.new(0, Config.AboveHeight, 0) -- 15-20 studs (default 18)
-	if stance == "BEHIND" then off = Vector3.new(0, 0, -10)
-	elseif stance == "ORBIT" then
-		orbitAngle += dt * 3.2
-		off = Vector3.new(math.cos(orbitAngle) * 14, 6, math.sin(orbitAngle) * 14)
-	elseif stance == "GROUND" then off = Vector3.new(0, 0, 3) end
-	moveToward(targetPos, dt, off)
-end
-
-local function collectDrops()
-	local root = getRoot(LocalPlayer.Character)
-	if not root then return end
-	for _, obj in ipairs(Workspace:GetDescendants()) do
-		if obj:IsA("BasePart") then
-			local n = string.lower(obj.Name)
-			if string.find(n, "chest", 1, true) or string.find(n, "drop", 1, true) or string.find(n, "scroll", 1, true) then
-				if (obj.Position - root.Position).Magnitude <= 95 then
-					pcall(function() if firetouchinterest then firetouchinterest(root, obj, 0); firetouchinterest(root, obj, 1) end end)
-				end
-			end
-		end
-	end
-end
-
-local function clearESP()
-	for _, bb in pairs(espBillboards) do pcall(function() bb:Destroy() end) end
-	table.clear(espBillboards)
-end
-
-local function updateESP()
-	if Config.YTMode or not (Config.ESP_NPC or Config.ESP_Boss or Config.ESP_Event) then clearESP(); return end
-	local myChar, myRoot = LocalPlayer.Character, getRoot(LocalPlayer.Character)
-	if not myRoot then return end
-	local active = {}
-	for _, obj in ipairs(Workspace:GetDescendants()) do
-		if obj:IsA("Model") and obj ~= myChar and not Players:GetPlayerFromCharacter(obj) then
-			local hum, r = obj:FindFirstChildOfClass("Humanoid"), getRoot(obj)
-			if hum and r and hum.Health > 0 then
-				local nl = string.lower(obj.Name)
-				local isEv = string.find(nl, "naruto", 1, true) or string.find(nl, "sasuke", 1, true)
-				local isBs = string.find(nl, "boss", 1, true) or string.find(nl, "raid", 1, true)
-				if (isEv and Config.ESP_Event) or (isBs and Config.ESP_Boss) or (not isEv and not isBs and Config.ESP_NPC) then
-					active[obj] = true
-					local bb = espBillboards[obj]
-					if not bb then
-						bb = Instance.new("BillboardGui"); bb.Size = UDim2.fromOffset(162, 22); bb.StudsOffset = Vector3.new(0, 3.2, 0); bb.AlwaysOnTop = true; bb.Parent = r
-						local lbl = Instance.new("TextLabel"); lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 0.15; lbl.BackgroundColor3 = PALETTES[Config.PaletteIndex].shell; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 9; lbl.TextStrokeColor3 = INK; lbl.TextStrokeTransparency = 0.2; lbl.Parent = bb
-						Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 6); espBillboards[obj] = bb
-					end
-					local lbl = bb:FindFirstChildOfClass("TextLabel")
-					if lbl then
-						lbl.Text = string.format("%s %dHP %dst", obj.Name, math.floor(hum.Health), math.floor((r.Position - myRoot.Position).Magnitude))
-						lbl.TextColor3 = isEv and GOLD or (isBs and PALETTES[Config.PaletteIndex].glow or WHITE)
-					end
-				end
-			end
-		end
-	end
-	for m, bb in pairs(espBillboards) do if not active[m] then pcall(function() bb:Destroy() end); espBillboards[m] = nil end end
-end
-
-local function applyOptimisation(enabled)
-	Config.Optimised = enabled
-	pcall(function() if setfpscap then setfpscap(enabled and 120 or 60) end end)
-	if enabled then
-		if not savedVisualState.captured then savedVisualState.captured = true; savedVisualState.shadows = Lighting.GlobalShadows; savedVisualState.brightness = Lighting.Brightness end
-		pcall(function() Lighting.GlobalShadows = false; Lighting.Brightness = 1.5 end)
-	elseif savedVisualState.captured then
-		pcall(function() Lighting.GlobalShadows = savedVisualState.shadows; Lighting.Brightness = savedVisualState.brightness end)
-	end
-end
-
-local function clampToViewport(frame, ox, oy)
-	local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
-	local w = frame.AbsoluteSize.X > 0 and frame.AbsoluteSize.X or frame.Size.X.Offset
-	local h = frame.AbsoluteSize.Y > 0 and frame.AbsoluteSize.Y or frame.Size.Y.Offset
-	frame.Position = UDim2.fromOffset(math.clamp(ox, 8, math.max(8, vp.X - w - 8)), math.clamp(oy, 8, math.max(8, vp.Y - h - 8)))
-end
-
--- ================= GOJO GUI (ZERO BLACK FILLS) =================
-local gui = make("ScreenGui", { Name = "CyberVEX_GojoHUD", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50 }, guiParent)
-
-local floating = make("TextButton", {
-	Size = UDim2.fromOffset(68, 40), Position = UDim2.fromOffset(14, 195),
-	BackgroundColor3 = PALETTES[1].card, Text = "VEX", TextColor3 = WHITE,
-	Font = Enum.Font.GothamBlack, TextSize = 13, AutoButtonColor = false, Visible = true, ZIndex = 20,
+local toggleBtn = makeText("TextButton", {
+	Size = UDim2.fromOffset(74, 40), Position = UDim2.fromOffset(14, 190),
+	BackgroundColor3 = PALETTES[1].card, Text = "GOJO", TextColor3 = PALETTES[1].glow,
+	Font = Enum.Font.GothamBlack, TextSize = 13, ZIndex = 20,
 }, gui)
-addCorner(floating, 10, "card"); addStroke(floating, PALETTES[1].accent, 2.0, "accent"); table.insert(styledCards, floating)
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0, 10)
+local tStroke = Instance.new("UIStroke", toggleBtn); tStroke.Color = PALETTES[1].accent; tStroke.Thickness = 2
 
-local shell = make("Frame", {
-	Size = UDim2.fromOffset(PANEL_SIZES.COMPACT.w, PANEL_SIZES.COMPACT.h), Position = UDim2.fromOffset(102, 56),
-	BackgroundColor3 = PALETTES[1].shell, BorderSizePixel = 0, ClipsDescendants = true, Visible = false, ZIndex = 10,
-}, gui)
-addCorner(shell, 16, "shell"); addStroke(shell, PALETTES[1].accent, 2.2, "accent"); table.insert(styledShells, shell)
-
-local shellGrad = Instance.new("UIGradient")
-shellGrad.Rotation = 135
-shellGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(64, 34, 118)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(38, 26, 78)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(106, 48, 152)),
-})
-shellGrad.Parent = shell
+local shell = Instance.new("Frame")
+shell.Size = PANEL_SIZES.COMPACT
+shell.Position = UDim2.fromOffset(104, 56)
+shell.BackgroundColor3 = PALETTES[1].shell
+shell.Visible = false
+shell.ClipsDescendants = true
+shell.Parent = gui
+local shellCorner = Instance.new("UICorner", shell); shellCorner.CornerRadius = UDim.new(0, 16)
+local shellStroke = Instance.new("UIStroke", shell); shellStroke.Color = PALETTES[1].accent; shellStroke.Thickness = 2.2
 
 if GOJO_BG_ASSET_ID ~= "" then
-	make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.78, Image = GOJO_BG_ASSET_ID, ScaleType = Enum.ScaleType.Crop, ZIndex = 10 }, shell)
+	local bg = Instance.new("ImageLabel")
+	bg.Size = UDim2.fromScale(1, 1); bg.BackgroundTransparency = 0.78
+	bg.Image = GOJO_BG_ASSET_ID; bg.ScaleType = Enum.ScaleType.Crop; bg.Parent = shell
 end
 
-local sidebar = make("Frame", { Size = UDim2.new(0, 132, 1, -16), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = PALETTES[1].card, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 11 }, shell)
-addCorner(sidebar, 12, "card"); addStroke(sidebar, PALETTES[1].accent, 1.4, "accent"); table.insert(styledCards, sidebar)
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 136, 1, -16); sidebar.Position = UDim2.fromOffset(8, 8)
+sidebar.BackgroundColor3 = PALETTES[1].card; sidebar.Parent = shell
+Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 12)
 
 if GOJO_SIDEBAR_ASSET_ID ~= "" then
-	make("ImageLabel", { Size = UDim2.new(1, 0, 0, 142), BackgroundTransparency = 0.1, Image = GOJO_SIDEBAR_ASSET_ID, ScaleType = Enum.ScaleType.Crop, ZIndex = 12 }, sidebar)
+	local img = Instance.new("ImageLabel")
+	img.Size = UDim2.new(1, -12, 0, 122); img.Position = UDim2.fromOffset(6, 6)
+	img.BackgroundTransparency = 0.1; img.Image = GOJO_SIDEBAR_ASSET_ID; img.ScaleType = Enum.ScaleType.Crop; img.Parent = sidebar
 else
-	local artBox = make("Frame", { Size = UDim2.new(1, -12, 0, 126), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = PALETTES[1].cardAlt, BorderSizePixel = 0, ZIndex = 12 }, sidebar)
-	addCorner(artBox, 10, "card"); addStroke(artBox, PALETTES[1].glow, 1.2, nil); table.insert(styledCardAlts, artBox)
-	local eyeL = make("Frame", { Size = UDim2.fromOffset(24, 10), Position = UDim2.new(0.5, -30, 0.42, 0), BackgroundColor3 = PALETTES[1].glow, BorderSizePixel = 0, ZIndex = 13 }, artBox); addCorner(eyeL, 99, nil)
-	local eyeR = make("Frame", { Size = UDim2.fromOffset(24, 10), Position = UDim2.new(0.5, 6, 0.42, 0), BackgroundColor3 = PALETTES[1].glow, BorderSizePixel = 0, ZIndex = 13 }, artBox); addCorner(eyeR, 99, nil)
-	make("TextLabel", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -26), BackgroundTransparency = 1, Text = "GOJO", TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 15, ZIndex = 13 }, artBox)
+	makeText("TextLabel", {
+		Size = UDim2.new(1, -12, 0, 118), Position = UDim2.fromOffset(6, 6),
+		BackgroundColor3 = PALETTES[1].row, Text = "∞\nGOJO\nSIX EYES",
+		TextColor3 = PALETTES[1].glow, Font = Enum.Font.GothamBlack, TextSize = 18,
+	}, sidebar)
 end
 
-make("TextLabel", { Size = UDim2.new(1, -10, 0, 42), Position = UDim2.new(0, 5, 0, 138), BackgroundTransparency = 1, Text = "SIX EYES\nLIMITLESS\n∞", TextColor3 = PALETTES[1].glow, Font = Enum.Font.GothamBlack, TextSize = 10.5, ZIndex = 12 }, sidebar)
-
-local statusBadge = make("TextLabel", {
-	Size = UDim2.new(1, -12, 0, 82), Position = UDim2.new(0, 6, 1, -90), BackgroundColor3 = PALETTES[1].cardAlt,
-	Text = "LV: 1\nFPS: 120\nABOVE: 18st", TextColor3 = MINT, Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 12,
+local statusLbl = makeText("TextLabel", {
+	Size = UDim2.new(1, -12, 0, 130), Position = UDim2.new(0, 6, 1, -138),
+	BackgroundColor3 = PALETTES[1].shell, Text = "LV: 1\nFPS: --\nQUEST: --\nNPC: --",
+	TextColor3 = ON, Font = Enum.Font.GothamBold, TextSize = 9.2,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
 }, sidebar)
-addCorner(statusBadge, 8, "card"); addStroke(statusBadge, PALETTES[1].accent, 1.0, "accent"); make("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingTop = UDim.new(0, 5) }, statusBadge); table.insert(styledCardAlts, statusBadge)
+Instance.new("UIPadding", statusLbl).PaddingLeft = UDim.new(0, 6)
 
-local rightArea = make("Frame", { Size = UDim2.new(1, -154, 1, -16), Position = UDim2.fromOffset(146, 8), BackgroundTransparency = 1, ZIndex = 11 }, shell)
-local tabStrip = make("Frame", { Size = UDim2.new(1, -62, 0, 38), Position = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, ZIndex = 12 }, rightArea)
-local minBtn = make("TextButton", { Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -56, 0, 7), BackgroundColor3 = PALETTES[1].card, Text = "—", TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 12 }, rightArea)
-addCorner(minBtn, 6, "card"); addStroke(minBtn, PALETTES[1].accent, 1.2, "accent")
-local closeBtn = make("TextButton", { Size = UDim2.fromOffset(26, 24), Position = UDim2.new(1, -26, 0, 7), BackgroundColor3 = PALETTES[1].card, Text = "✕", TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 12, ZIndex = 12 }, rightArea)
-addCorner(closeBtn, 6, "card"); addStroke(closeBtn, PALETTES[1].accent, 1.2, "accent")
+local tabBar = Instance.new("Frame")
+tabBar.Size = UDim2.new(1, -158, 0, 36); tabBar.Position = UDim2.fromOffset(150, 8)
+tabBar.BackgroundTransparency = 1; tabBar.Parent = shell
 
-local contentArea = make("Frame", { Size = UDim2.new(1, 0, 1, -46), Position = UDim2.fromOffset(0, 46), BackgroundTransparency = 1, ZIndex = 12 }, rightArea)
+local body = Instance.new("Frame")
+body.Size = UDim2.new(1, -158, 1, -56); body.Position = UDim2.fromOffset(150, 48)
+body.BackgroundTransparency = 1; body.Parent = shell
 
-local pages = {}
-for _, name in ipairs(TABS) do
-	local sf = make("ScrollingFrame", {
-		Size = UDim2.fromScale(1, 1), BackgroundColor3 = PALETTES[1].card, BorderSizePixel = 0,
-		ScrollBarThickness = 3, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		Visible = (name == Config.ActiveTab), ZIndex = 12,
-	}, contentArea)
-	addCorner(sf, 12, "card"); addStroke(sf, PALETTES[1].accent, 1.4, "accent")
-	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, sf)
-	make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, sf)
-	table.insert(styledCards, sf); pages[name] = sf
+local pages, tabBtns = {}, {}
+local TAB_NAMES = { "FARM", "TOWER", "QUESTS", "VISUALS", "SYSTEM" }
+for i, name in ipairs(TAB_NAMES) do
+	local b = makeText("TextButton", {
+		Size = UDim2.new(1/#TAB_NAMES, -4, 1, 0), Position = UDim2.new((i-1)/#TAB_NAMES, 2, 0, 0),
+		BackgroundColor3 = (i == 1) and PALETTES[1].accent or PALETTES[1].card,
+		Text = name, TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.2,
+	}, tabBar)
+	Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+	tabBtns[name] = b
+
+	local sf = Instance.new("ScrollingFrame")
+	sf.Size = UDim2.fromScale(1, 1); sf.BackgroundColor3 = PALETTES[1].card
+	sf.ScrollBarThickness = 3; sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sf.CanvasSize = UDim2.fromScale(0, 0); sf.Visible = (i == 1); sf.Parent = body
+	Instance.new("UICorner", sf).CornerRadius = UDim.new(0, 12)
+	local ll = Instance.new("UIListLayout", sf); ll.Padding = UDim.new(0, 6)
+	local pad = Instance.new("UIPadding", sf); pad.PaddingTop = UDim.new(0, 8); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8)
+	pages[name] = sf
+
+	b.Activated:Connect(function()
+		Config.ActiveTab = name
+		for k, p in pairs(pages) do p.Visible = (k == name) end
+		for k, tb in pairs(tabBtns) do tb.BackgroundColor3 = (k == name) and PALETTES[Config.PaletteIndex].accent or PALETTES[Config.PaletteIndex].card end
+	end)
 end
 
-local function selectTab(name)
-	Config.ActiveTab = name
-	local pal = PALETTES[Config.PaletteIndex]
-	for k, pg in pairs(pages) do pg.Visible = (k == name) end
-	for k, b in pairs(tabButtons) do b.BackgroundColor3 = (k == name) and pal.accent or pal.card; b.TextColor3 = WHITE end
-end
-
-for i, name in ipairs(TABS) do
-	local ws = 1 / #TABS
-	local tb = make("TextButton", {
-		Size = UDim2.new(ws, -4, 1, 0), Position = UDim2.new((i - 1) * ws, 2, 0, 0),
-		BackgroundColor3 = (name == Config.ActiveTab) and PALETTES[1].accent or PALETTES[1].card,
-		Text = name, TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 9.5, ZIndex = 13,
-	}, tabStrip)
-	addCorner(tb, 8, "card"); addStroke(tb, PALETTES[1].accent, 1.2, "accent"); tabButtons[name] = tb
-	track(tb.Activated:Connect(function() selectTab(name) end))
-end
-
-local function addPill(parent, label, initial, order, onChange)
-	local val = initial
-	local row = make("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 13 }, parent)
-	make("TextLabel", { Size = UDim2.new(1, -56, 1, 0), BackgroundTransparency = 1, Text = label, TextColor3 = SOFT, Font = Enum.Font.GothamBold, TextSize = 9.5, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 13 }, row)
-	local pill = make("TextButton", { Size = UDim2.fromOffset(46, 22), Position = UDim2.new(1, -46, 0.5, -11), BackgroundColor3 = val and PALETTES[1].accent or PALETTES[1].pillOff, Text = "", ZIndex = 13 }, row)
-	addCorner(pill, 99, nil); addStroke(pill, PALETTES[1].accent, 1.1, "accent")
-	local knob = make("Frame", { Size = UDim2.fromOffset(16, 16), Position = val and UDim2.new(1, -19, 0.5, -8) or UDim2.fromOffset(3, 3), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 14 }, pill); addCorner(knob, 99, nil)
-	local function sync(nv)
-		val = nv; local pal = PALETTES[Config.PaletteIndex]
-		pill.BackgroundColor3 = val and pal.accent or pal.pillOff
-		knob.Position = val and UDim2.new(1, -19, 0.5, -8) or UDim2.fromOffset(3, 3)
-	end
-	track(pill.Activated:Connect(function() val = not val; sync(val); onChange(val) end))
-	toggleSwitches[label] = sync
-end
-
-local function addBtn(parent, label, order, onClick)
-	local btn = make("TextButton", {
-		Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = PALETTES[1].cardAlt,
-		Text = "  " .. label, TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 9.2,
-		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = order, ZIndex = 13,
+local function addToggle(parent, label, getter, setter)
+	local btn = makeText("TextButton", {
+		Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = getter() and PALETTES[1].accent or PALETTES[1].row,
+		Text = "  " .. label .. " : " .. (getter() and "ON" or "OFF"),
+		TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.8, TextXAlignment = Enum.TextXAlignment.Left,
 	}, parent)
-	addCorner(btn, 8, "card"); addStroke(btn, PALETTES[1].accent, 1.0, "accent"); table.insert(styledCardAlts, btn)
-	if onClick then track(btn.Activated:Connect(onClick)) end
-	return btn
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+	btn.Activated:Connect(function()
+		local nv = not getter()
+		setter(nv)
+		btn.BackgroundColor3 = nv and PALETTES[Config.PaletteIndex].accent or PALETTES[Config.PaletteIndex].row
+		btn.Text = "  " .. label .. " : " .. (nv and "ON" or "OFF")
+	end)
 end
 
--- ================= FARM TAB (SINGLE AUTOFARM + PROXIMITY + AUTO DODGE + TOWER) =================
-local farmPg = pages.FARM
-addPill(farmPg, "AUTO FARM (LVL -> QUEST -> KILL)", Config.AutoFarm, 1, function(v) Config.AutoFarm = v; lastRouteTime = os.clock() end)
-addPill(farmPg, "AUTO QUEST LOOP", Config.AutoQuest, 2, function(v) Config.AutoQuest = v end)
-addPill(farmPg, "PROXIMITY DAMAGE (NO FARM)", Config.ProximityDamage, 3, function(v) Config.ProximityDamage = v end)
-addPill(farmPg, "AUTO DODGE ATTACKS", Config.AutoDodge, 4, function(v) Config.AutoDodge = v end)
-addPill(farmPg, "TOWER (INDEPENDENT AOE)", Config.TowerMode, 5, function(v) Config.TowerMode = v end)
-addPill(farmPg, "NARUTO x SASUKE PRIORITY", Config.EventPriority, 6, function(v) Config.EventPriority = v end)
-local stanceBtn = addBtn(farmPg, "STANCE : " .. FARM_STANCES[Config.StanceIndex] .. " (" .. Config.AboveHeight .. "st)", 7, nil)
-track(stanceBtn.Activated:Connect(function()
-	Config.StanceIndex = (Config.StanceIndex % #FARM_STANCES) + 1
-	Config.AboveHeight = (Config.AboveHeight >= 20) and 15 or (Config.AboveHeight + 1)
-	stanceBtn.Text = "  STANCE : " .. FARM_STANCES[Config.StanceIndex] .. " (" .. Config.AboveHeight .. "st)"
-end))
-local maxLastBtn = addBtn(farmPg, "MAX LV LAST GIVER : SEA " .. LAST_QUEST_GIVERS[Config.MaxLastIndex].sea, 8, nil)
-track(maxLastBtn.Activated:Connect(function() Config.MaxLastIndex = (Config.MaxLastIndex % #LAST_QUEST_GIVERS) + 1; maxLastBtn.Text = "  MAX LV LAST GIVER : SEA " .. LAST_QUEST_GIVERS[Config.MaxLastIndex].sea end))
-addPill(farmPg, "AUTO ATTACK", Config.AutoAttack, 9, function(v) Config.AutoAttack = v end)
-addPill(farmPg, "AUTO SKILLS (MELEE+SWORD)", Config.AutoSkills, 10, function(v) Config.AutoSkills = v end)
-addPill(farmPg, "AUTO COLLECT DROPS", Config.AutoCollect, 11, function(v) Config.AutoCollect = v end)
+-- FARM TAB
+addToggle(pages.FARM, "AUTO FARM (LVL -> QUEST -> NPC)", function() return Config.AutoFarm end, function(v) Config.AutoFarm = v; lastQuestStep = 0; activeQuestNpc = nil end)
+addToggle(pages.FARM, "PROXIMITY DAMAGE (NO FARM)", function() return Config.ProximityDamage end, function(v) Config.ProximityDamage = v end)
+addToggle(pages.FARM, "AUTO DODGE ATTACKS", function() return Config.AutoDodge end, function(v) Config.AutoDodge = v end)
+addToggle(pages.FARM, "AUTO SKILLS (Z X C V F)", function() return Config.AutoSkills end, function(v) Config.AutoSkills = v end)
+local maxBtn = makeText("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = PALETTES[1].row, Text = "  MAX LV GIVER : " .. MAX_MODES[Config.MaxModeIndex], TextColor3 = GOLD, Font = Enum.Font.GothamBold, TextSize = 9.5, TextXAlignment = Enum.TextXAlignment.Left }, pages.FARM)
+Instance.new("UICorner", maxBtn).CornerRadius = UDim.new(0, 8)
+maxBtn.Activated:Connect(function() Config.MaxModeIndex = (Config.MaxModeIndex % #MAX_MODES) + 1; maxBtn.Text = "  MAX LV GIVER : " .. MAX_MODES[Config.MaxModeIndex] end)
 
--- ================= QUESTS TAB (MELEE | SWORDS | ACCESSORIES) =================
-local questPg = pages.QUESTS
-local subBar = make("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 13 }, questPg)
-local subNames = { "MELEE", "SWORDS", "ACCESSORIES" }
+-- TOWER TAB
+addToggle(pages.TOWER, "INFINITE TOWER (INDEPENDENT)", function() return Config.InfiniteTower end, function(v) Config.InfiniteTower = v end)
+addToggle(pages.TOWER, "AUTO DODGE IN TOWER", function() return Config.AutoDodge end, function(v) Config.AutoDodge = v end)
+addToggle(pages.TOWER, "AUTO SKILLS (Z X C V F)", function() return Config.AutoSkills end, function(v) Config.AutoSkills = v end)
 
-local function makeSubFrame(order)
-	local f = make("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Visible = false, LayoutOrder = order, ZIndex = 13 }, questPg)
-	make("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }, f)
-	return f
-end
+-- QUESTS TAB (INVENTORY-CHECKED MELEE / SWORDS / ACCESSORIES)
+local catBar = Instance.new("Frame"); catBar.Size = UDim2.new(1, 0, 0, 28); catBar.BackgroundTransparency = 1; catBar.Parent = pages.QUESTS
+local questListContainer = Instance.new("Frame"); questListContainer.Size = UDim2.new(1, 0, 0, 0); questListContainer.AutomaticSize = Enum.AutomaticSize.Y; questListContainer.BackgroundTransparency = 1; questListContainer.Parent = pages.QUESTS
+local qll = Instance.new("UIListLayout", questListContainer); qll.Padding = UDim.new(0, 5)
 
-local meleeFrame = makeSubFrame(2)
-local swordFrame = makeSubFrame(3)
-local accFrame = makeSubFrame(4)
-questSubFrames = { MELEE = meleeFrame, SWORDS = swordFrame, ACCESSORIES = accFrame }
-
-local function selectSubTab(name)
-	Config.QuestSubTab = name
+local function rebuildQuestList()
+	for _, child in ipairs(questListContainer:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
+	local cat = Config.QuestCategory
+	local list = (cat == "MELEE" and MELEE_ITEMS) or (cat == "SWORDS" and SWORD_ITEMS) or ACCESSORY_ITEMS
 	local pal = PALETTES[Config.PaletteIndex]
-	for k, f in pairs(questSubFrames) do f.Visible = (k == name) end
-	for k, b in pairs(questSubButtons) do b.BackgroundColor3 = (k == name) and pal.accent or pal.cardAlt end
-end
-
-for i, sName in ipairs(subNames) do
-	local ws = 1 / #subNames
-	local sb = make("TextButton", {
-		Size = UDim2.new(ws, -4, 1, 0), Position = UDim2.new((i - 1) * ws, 2, 0, 0),
-		BackgroundColor3 = (sName == Config.QuestSubTab) and PALETTES[1].accent or PALETTES[1].cardAlt,
-		Text = sName, TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 9, ZIndex = 14,
-	}, subBar)
-	addCorner(sb, 7, "card"); addStroke(sb, PALETTES[1].accent, 1.0, "accent"); questSubButtons[sName] = sb
-	track(sb.Activated:Connect(function() selectSubTab(sName) end))
-end
-
--- Melee quests
-addPill(meleeFrame, "AUTO GET KING OF HEROES", Config.GetKingOfHeroes, 1, function(v) Config.GetKingOfHeroes = v end)
-addPill(meleeFrame, "AUTO GET STRONGEST OF HISTORY", Config.GetStrongestOfHistory, 2, function(v) Config.GetStrongestOfHistory = v end)
-addPill(meleeFrame, "EXTRA (HAKI / SPIRIT WARRIOR)", Config.ExtraMeleeQuest, 3, function(v) Config.ExtraMeleeQuest = v end)
-
--- Sword quests
-addPill(swordFrame, "AUTO GET SHADOW", Config.GetShadowSword, 1, function(v) Config.GetShadowSword = v end)
-addPill(swordFrame, "AUTO GET ANTIMAGIC", Config.GetAntiMagicSword, 2, function(v) Config.GetAntiMagicSword = v end)
-addPill(swordFrame, "EXTRA (SUN GOD / FRIE / CASTORICE)", Config.ExtraSwordQuest, 3, function(v) Config.ExtraSwordQuest = v end)
-
--- Accessories quests
-addPill(accFrame, "AUTO GET ACCESSORIES", Config.GetAccessories, 1, function(v) Config.GetAccessories = v end)
-addPill(accFrame, "EXTRA (HALOS / KRAKEN ARMOR)", Config.ExtraAccessoryQuest, 2, function(v) Config.ExtraAccessoryQuest = v end)
-
-selectSubTab("MELEE")
-
--- ================= COMBAT TAB =================
-local combatPg = pages.COMBAT
-local modeBtn = addBtn(combatPg, "MODE : " .. FARM_MODES[Config.FarmModeIndex], 1, nil)
-track(modeBtn.Activated:Connect(function() Config.FarmModeIndex = (Config.FarmModeIndex % #FARM_MODES) + 1; modeBtn.Text = "  MODE : " .. FARM_MODES[Config.FarmModeIndex] end))
-addBtn(combatPg, "PRINT DEC 2026 CODES (F9)", 2, function() print("[CyberVEX] Codes -> " .. table.concat(REDEEM_CODES, ", ")) end)
-
--- ================= VISUALS TAB =================
-local visPg = pages.VISUALS
-addPill(visPg, "ESP BOSS", Config.ESP_Boss, 1, function(v) Config.ESP_Boss = v; updateESP() end)
-addPill(visPg, "ESP N×S EVENT", Config.ESP_Event, 2, function(v) Config.ESP_Event = v; updateESP() end)
-addPill(visPg, "ESP NPC", Config.ESP_NPC, 3, function(v) Config.ESP_NPC = v; updateESP() end)
-local chBtn = addBtn(visPg, "CROSSHAIR : " .. CROSSHAIR_STYLES[Config.CrosshairIndex], 4, nil)
-track(chBtn.Activated:Connect(function() Config.CrosshairIndex = (Config.CrosshairIndex % #CROSSHAIR_STYLES) + 1; chBtn.Text = "  CROSSHAIR : " .. CROSSHAIR_STYLES[Config.CrosshairIndex] end))
-addPill(visPg, "COLOR CYCLE", Config.ColorCycleEnabled, 5, function(v) Config.ColorCycleEnabled = v end)
-local themeBtn = addBtn(visPg, "THEME : " .. PALETTES[Config.PaletteIndex].name, 6, nil)
-local styleBtn = addBtn(visPg, "STYLE : " .. HUD_STYLES[Config.StyleIndex].name, 7, nil)
-
-local function applyLook(animate)
-	local pal, st = PALETTES[Config.PaletteIndex], HUD_STYLES[Config.StyleIndex]
-	themeBtn.Text = "  THEME : " .. pal.name; styleBtn.Text = "  STYLE : " .. st.name
-	local ti = TweenInfo.new(animate and 0.4 or 0.01, Enum.EasingStyle.Sine)
-	shell.BackgroundTransparency = st.shellTrans
-	for _, s in ipairs(styledShells) do TweenService:Create(s, ti, { BackgroundColor3 = pal.shell }):Play() end
-	for _, c in ipairs(styledCards) do c.BackgroundTransparency = st.cardTrans; TweenService:Create(c, ti, { BackgroundColor3 = pal.card }):Play() end
-	for _, a in ipairs(styledCardAlts) do TweenService:Create(a, ti, { BackgroundColor3 = pal.cardAlt }):Play() end
-	for _, item in ipairs(styledStrokes) do
-		if item.role == "accent" then item.stroke.Thickness = st.stroke; TweenService:Create(item.stroke, ti, { Color = pal.accent }):Play() end
+	for _, item in ipairs(list) do
+		local key = cat .. ":" .. item
+		local owned = hasInInventory(item)
+		local enabled = Config.AutoGet[key] == true
+		local btn = makeText("TextButton", {
+			Size = UDim2.new(1, 0, 0, 27),
+			BackgroundColor3 = owned and pal.off or (enabled and pal.accent or pal.row),
+			Text = string.format("  Auto Get (%s)  [%s]", item, owned and "OWNED" or (enabled and "ON" or "OFF")),
+			TextColor3 = owned and ON or TEXT,
+			Font = Enum.Font.GothamBold, TextSize = 9.5, TextXAlignment = Enum.TextXAlignment.Left,
+		}, questListContainer)
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+		btn.Activated:Connect(function()
+			if hasInInventory(item) then return end
+			Config.AutoGet[key] = not Config.AutoGet[key]
+			rebuildQuestList()
+		end)
 	end
-	for _, item in ipairs(styledCorners) do item.corner.CornerRadius = UDim.new(0, item.kind == "shell" and st.corner or st.cardCorner) end
-	selectTab(Config.ActiveTab); selectSubTab(Config.QuestSubTab)
 end
-track(themeBtn.Activated:Connect(function() Config.PaletteIndex = (Config.PaletteIndex % #PALETTES) + 1; applyLook(false) end))
-track(styleBtn.Activated:Connect(function() Config.StyleIndex = (Config.StyleIndex % #HUD_STYLES) + 1; applyLook(false) end))
 
--- ================= SYSTEM TAB =================
-local sysPg = pages.SYSTEM
-addPill(sysPg, "OPTIMISE LAG", Config.Optimised, 1, function(v) applyOptimisation(v) end)
-local sizeBtn = addBtn(sysPg, "PANEL SIZE : " .. PANEL_SIZE_ORDER[Config.SizeIndex], 2, nil)
-track(sizeBtn.Activated:Connect(function()
-	Config.SizeIndex = (Config.SizeIndex % #PANEL_SIZE_ORDER) + 1; sizeBtn.Text = "  PANEL SIZE : " .. PANEL_SIZE_ORDER[Config.SizeIndex]
-	local pr = PANEL_SIZES[PANEL_SIZE_ORDER[Config.SizeIndex]]; TweenService:Create(shell, TweenInfo.new(0.18), { Size = UDim2.fromOffset(pr.w, pr.h) }):Play()
-end))
-local function setYTMode(enabled)
-	Config.YTMode = enabled
-	if toggleSwitches["YT MODE"] then toggleSwitches["YT MODE"](enabled) end
-	if enabled then clearESP(); shell.Visible = false; floating.Visible = false else floating.Visible = not shell.Visible; updateESP() end
+for i, cat in ipairs({ "MELEE", "SWORDS", "ACCESSORIES" }) do
+	local cb = makeText("TextButton", { Size = UDim2.new(1/3, -4, 1, 0), Position = UDim2.new((i-1)/3, 2, 0, 0), BackgroundColor3 = (cat == Config.QuestCategory) and PALETTES[1].accent or PALETTES[1].row, Text = cat, TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.5 }, catBar)
+	Instance.new("UICorner", cb).CornerRadius = UDim.new(0, 7)
+	cb.Activated:Connect(function() Config.QuestCategory = cat; rebuildQuestList() end)
 end
-addPill(sysPg, "YT MODE", Config.YTMode, 3, setYTMode)
-local function cleanup()
-	pcall(function() RunService:UnbindFromRenderStep("CyberVEX_SailorStep") end); clearESP()
-	for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end; table.clear(connections); pcall(function() gui:Destroy() end)
+rebuildQuestList()
+
+-- VISUALS TAB
+local function applyTheme()
+	local pal = PALETTES[Config.PaletteIndex]
+	local st = STYLES[Config.StyleIndex]
+	shell.BackgroundColor3 = pal.shell; shell.BackgroundTransparency = st.shellTrans
+	shellCorner.CornerRadius = UDim.new(0, st.corner); shellStroke.Color = pal.accent; shellStroke.Thickness = st.stroke
+	sidebar.BackgroundColor3 = pal.card; sidebar.BackgroundTransparency = st.cardTrans
+	statusLbl.BackgroundColor3 = pal.shell; toggleBtn.BackgroundColor3 = pal.card; tStroke.Color = pal.accent
+	for name, p in pairs(pages) do p.BackgroundColor3 = pal.card; p.BackgroundTransparency = st.cardTrans end
+	for k, tb in pairs(tabBtns) do tb.BackgroundColor3 = (k == Config.ActiveTab) and pal.accent or pal.card end
+	rebuildQuestList()
 end
-addBtn(sysPg, "UNLOAD HUD", 4, cleanup)
 
--- ================= DRAG + DEBOUNCED TOGGLE =================
-local function openPanel()
-	local now = os.clock(); if now - lastToggleTime < 0.25 then return end; lastToggleTime = now
-	if not Config.YTMode then shell.Visible = true; floating.Visible = false; clampToViewport(shell, shell.Position.X.Offset, shell.Position.Y.Offset) end
-end
-local function minimizePanel()
-	local now = os.clock(); if now - lastToggleTime < 0.25 then return end; lastToggleTime = now
-	shell.Visible = false; if not Config.YTMode then floating.Visible = true; clampToViewport(floating, floating.Position.X.Offset, floating.Position.Y.Offset) end
-end
-track(minBtn.Activated:Connect(minimizePanel)); track(closeBtn.Activated:Connect(cleanup))
+local themeBtn = makeText("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = PALETTES[1].row, Text = "  THEME : " .. PALETTES[1].name, TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.8, TextXAlignment = Enum.TextXAlignment.Left }, pages.VISUALS)
+Instance.new("UICorner", themeBtn).CornerRadius = UDim.new(0, 8)
+themeBtn.Activated:Connect(function() Config.PaletteIndex = (Config.PaletteIndex % #PALETTES) + 1; themeBtn.Text = "  THEME : " .. PALETTES[Config.PaletteIndex].name; applyTheme() end)
 
-local logoDrag, logoMoved, logoInput, logoStart, logoOffset = false, false, nil, Vector3.zero, Vector2.zero
-track(floating.InputBegan:Connect(function(inp)
-	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-		logoDrag = true; logoMoved = false; logoInput = inp; logoStart = inp.Position; logoOffset = Vector2.new(floating.Position.X.Offset, floating.Position.Y.Offset)
-	end
-end))
-track(UserInputService.InputChanged:Connect(function(inp)
-	if logoDrag and (inp == logoInput or inp.UserInputType == Enum.UserInputType.MouseMovement) then
-		local dl = inp.Position - logoStart; if dl.Magnitude >= 8 then logoMoved = true; clampToViewport(floating, logoOffset.X + dl.X, logoOffset.Y + dl.Y) end
-	end
-end))
-track(UserInputService.InputEnded:Connect(function(inp)
-	if logoDrag and inp == logoInput then local m = logoMoved; logoDrag = false; logoInput = nil; logoMoved = false; if not m then openPanel() end end
-end))
+local styleBtn = makeText("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = PALETTES[1].row, Text = "  STYLE : " .. STYLES[1].name, TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.8, TextXAlignment = Enum.TextXAlignment.Left }, pages.VISUALS)
+Instance.new("UICorner", styleBtn).CornerRadius = UDim.new(0, 8)
+styleBtn.Activated:Connect(function() Config.StyleIndex = (Config.StyleIndex % #STYLES) + 1; styleBtn.Text = "  STYLE : " .. STYLES[Config.StyleIndex].name; applyTheme() end)
 
-local shellDrag, shellInput, shellStart, shellOffset = false, nil, Vector3.zero, Vector2.zero
-track(sidebar.InputBegan:Connect(function(inp)
-	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-		shellDrag = true; shellInput = inp; shellStart = inp.Position; shellOffset = Vector2.new(shell.Position.X.Offset, shell.Position.Y.Offset)
-	end
-end))
-track(UserInputService.InputChanged:Connect(function(inp)
-	if shellDrag and (inp == shellInput or inp.UserInputType == Enum.UserInputType.MouseMovement) then
-		local dl = inp.Position - shellStart; clampToViewport(shell, shellOffset.X + dl.X, shellOffset.Y + dl.Y)
-	end
-end))
-track(UserInputService.InputEnded:Connect(function(inp) if shellDrag and inp == shellInput then shellDrag = false; shellInput = nil end end))
-
-track(UserInputService.TouchStarted:Connect(function(inp)
-	activeTouches[inp] = true; swipeStarts[inp] = inp.Position
-	local n = 0; for _ in pairs(activeTouches) do n += 1 end; if n >= 3 then swipeThreePlus = true end
-end))
-track(UserInputService.TouchEnded:Connect(function(inp)
-	local st = swipeStarts[inp]; local moved = st and ((inp.Position - st).Magnitude >= 45)
-	activeTouches[inp] = nil; swipeStarts[inp] = nil
-	local rem = 0; for _ in pairs(activeTouches) do rem += 1 end
-	if rem == 0 then if swipeThreePlus and moved and Config.YTMode then setYTMode(false); openPanel() end; swipeThreePlus = false end
-end))
-
-task.spawn(function()
-	while gui and gui.Parent do
-		task.wait(5); if not gui or not gui.Parent then break end
-		if Config.ColorCycleEnabled then Config.PaletteIndex = (Config.PaletteIndex % #PALETTES) + 1; applyLook(true) end
-	end
+-- SYSTEM TAB
+local sizeBtn = makeText("TextButton", { Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = PALETTES[1].row, Text = "  PANEL SIZE : " .. SIZE_ORDER[1], TextColor3 = TEXT, Font = Enum.Font.GothamBold, TextSize = 9.8, TextXAlignment = Enum.TextXAlignment.Left }, pages.SYSTEM)
+Instance.new("UICorner", sizeBtn).CornerRadius = UDim.new(0, 8)
+sizeBtn.Activated:Connect(function()
+	Config.SizeIndex = (Config.SizeIndex % #SIZE_ORDER) + 1
+	local key = SIZE_ORDER[Config.SizeIndex]
+	sizeBtn.Text = "  PANEL SIZE : " .. key
+	TweenService:Create(shell, TweenInfo.new(0.18), { Size = PANEL_SIZES[key] }):Play()
 end)
 
-applyLook(false)
+addToggle(pages.SYSTEM, "OPTIMISE LAG", function() return Config.Optimised end, function(v)
+	Config.Optimised = v
+	pcall(function() if setfpscap then setfpscap(v and 120 or 60) end; Lighting.GlobalShadows = not v end)
+end)
+
+addToggle(pages.SYSTEM, "YT MODE", function() return Config.YTMode end, function(v)
+	Config.YTMode = v
+	if v then shell.Visible = false; toggleBtn.Visible = false else toggleBtn.Visible = true end
+end)
+
+-- DRAGGABLE TOGGLE + OPEN/CLOSE
+local dragging, dragStart, startPos, moved = false, Vector3.zero, UDim2.new(), false
+toggleBtn.InputBegan:Connect(function(inp)
+	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+		dragging = true; moved = false; dragStart = inp.Position; startPos = toggleBtn.Position
+	end
+end)
+UserInputService.InputChanged:Connect(function(inp)
+	if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+		local d = inp.Position - dragStart
+		if d.Magnitude >= 8 then moved = true; toggleBtn.Position = UDim2.fromOffset(math.max(6, startPos.X.Offset + d.X), math.max(6, startPos.Y.Offset + d.Y)) end
+	end
+end)
+UserInputService.InputEnded:Connect(function(inp)
+	if dragging and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+		dragging = false
+		if not moved and not Config.YTMode then shell.Visible = not shell.Visible end
+	end
+end)
 
 -- ================= MAIN LOOP =================
-local fpsAccum, fpsFrames, lastEsp = 0, 0, 0
-RunService:BindToRenderStep("CyberVEX_SailorStep", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	Camera = Workspace.CurrentCamera; if not Camera then return end
-	fpsAccum += dt; fpsFrames += 1
-	if fpsAccum >= 0.5 then
-		local fps = math.floor(fpsFrames / fpsAccum)
-		local lv = getPlayerLevel()
-		local entry, isMax = getQuestGiverForLevel(lv)
-		statusBadge.Text = string.format("LV: %d%s\nFPS: %d\nS%d: %s", lv, isMax and " MAX" or "", fps, entry.sea, entry.giver)
-		fpsAccum = 0; fpsFrames = 0
-	end
-
+local fpsAccum, fpsFrames, lastFps = 0, 0, 60
+RunService.RenderStepped:Connect(function(dt)
 	local now = os.clock()
+	fpsAccum += dt; fpsFrames += 1
+	if fpsAccum >= 0.5 then lastFps = math.floor(fpsFrames / fpsAccum); fpsAccum = 0; fpsFrames = 0 end
 
-	-- 1. Independent Tower mode (no AutoFarm required)
-	if Config.TowerMode then
-		autoEquipWeapon()
-		local nearMob = findTargetByHint(nil, 85)
-		if nearMob then moveStance(nearMob.Position, dt); fireMeleeAndSwordSkills(now) end
-		performAutoDodge(now)
+	local lv = getPlayerLevel()
+	local quest, isMax = getQuestForLevel(lv)
+	local activeItem = getActiveAutoGetItem()
+
+	performAutoDodge(now)
+
+	if Config.ProximityDamage and not Config.AutoFarm and not Config.InfiniteTower then
+		local nearNpc = findTargetNpc(nil, 28)
+		if nearNpc then fireMeleeSwordPowerSkills(now) end
 	end
 
-	-- 2. Proximity damage when standing near NPCs (no AutoFarm required)
-	if Config.ProximityDamage then
-		local nearNpc = findTargetByHint(nil, 28)
-		if nearNpc then autoEquipWeapon(); fireMeleeAndSwordSkills(now) end
+	if Config.InfiniteTower then
+		local mobRoot = findTargetNpc(nil, 180)
+		if mobRoot then moveAbove(mobRoot.Position, dt); fireMeleeSwordPowerSkills(now) end
+		statusLbl.Text = string.format("LV: %d\nFPS: %d\nMODE: TOWER\nNPC: %s", lv, lastFps, mobRoot and mobRoot.Parent.Name or "SCAN")
+		return
 	end
 
-	-- 3. AutoFarm: Level -> Quest Giver -> Assess Quest Target -> Kill
 	if Config.AutoFarm then
-		autoEquipWeapon()
-		performAutoDodge(now)
-		local lv = getPlayerLevel()
-		local entry = getQuestGiverForLevel(lv)
-		if Config.AutoQuest and (now - lastRouteTime < 3.0) then
-			local giverPos = findPartByName(entry.giver)
-			if giverPos then moveToward(giverPos, dt, Vector3.new(0, 3, 0)) end
-			triggerPrompts()
-		else
-			local questTargetHint = assessQuestTargetName()
-			local targetRoot = findTargetByHint(questTargetHint, nil) or findTargetByHint(nil, nil)
-			if targetRoot then
-				moveStance(targetRoot.Position, dt)
-				fireMeleeAndSwordSkills(now)
-			elseif Config.AutoQuest then
-				lastRouteTime = now
-			end
+		if now - lastQuestStep > 8.0 or not activeQuestNpc then
+			triggerQuestPrompt(activeItem or quest.giver)
+			activeQuestNpc = activeItem or parseQuestNpcFromGui(quest.mob)
+			lastQuestStep = now
 		end
-		if Config.AutoQuest and (now - lastQuestCheck >= 6.0) then
-			lastQuestCheck = now; lastRouteTime = now; triggerPrompts()
-		end
-		if Config.AutoCollect then collectDrops() end
+		local targetRoot = findTargetNpc(activeQuestNpc, nil) or findTargetNpc(nil, nil)
+		if targetRoot then moveAbove(targetRoot.Position, dt); fireMeleeSwordPowerSkills(now) end
+		statusLbl.Text = string.format("LV: %d%s\nFPS: %d\nGIVER: %s\nNPC: %s", lv, isMax and " MAX" or "", lastFps, quest.giver, activeQuestNpc or "--")
+	else
+		statusLbl.Text = string.format("LV: %d%s\nFPS: %d\nQUEST: %s\nIDLE", lv, isMax and " MAX" or "", lastFps, quest.giver)
 	end
-
-	if now - lastEsp >= 0.4 then lastEsp = now; pcall(updateESP) end
 end)
-
-print("[CyberVEX:SailorPiece] Gojo HUD (Zero Black Fills, Quest Sub-Tabs, Tower & Dodge) loaded.")
