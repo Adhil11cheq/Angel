@@ -1,7 +1,7 @@
 --[[
-    CYBER//VEX — SAILOR PIECE (Gojo / Limitless Edition)
-    Clear High-Contrast Layout | Full Visibility | Visuals > Look (Theme & Style)
-    Update 1 -> Sea 1 (0-12,750) -> Sea 2 (12,750-20,000+) -> Endgame -> Dec 2026 Naruto x Sasuke
+    CYBER//VEX — SAILOR PIECE (Gojo / Limitless High-Contrast Edition)
+    Fixed Text Legibility (Strokes + Scrims) | Gojo Portrait Slot + Fallback Emblem
+    Visuals > Look (Theme & Style) | Sea 1 / Sea 2 / Endgame / Dec 2026 Naruto x Sasuke
 ]]
 
 local Players = game:GetService("Players")
@@ -24,7 +24,7 @@ if not Camera then
 	Camera = Workspace.CurrentCamera
 end
 
--- Optional: upload the Gojo image to Roblox and paste "rbxassetid://ID" here
+-- Paste your uploaded Roblox Decal/Image asset ID here, e.g. "rbxassetid://1234567890"
 local GOJO_IMAGE_ASSET_ID = ""
 local SAILOR_PIECE_PLACE_IDS = {}
 
@@ -48,7 +48,7 @@ if not isAllowedPlace() then
 	return
 end
 
--- ================= FULL ERA PANELS (EVERYTHING VISIBLE) =================
+-- ================= FULL ERA PANELS =================
 local PROGRESSION_PANELS = {
 	{
 		id = "0. UPDATE 1 -> DEC 2026",
@@ -148,9 +148,9 @@ local COMBO_FEATURE_COUNT = BASE_FEATURE_COUNT * 5 * 4
 
 -- ================= GOJO / LIMITLESS PALETTES & STYLES =================
 local PANEL_SIZES = {
-	COMPACT = { w = 336, h = 392 },
-	MED = { w = 382, h = 426 },
-	LARGE = { w = 432, h = 456 },
+	COMPACT = { w = 344, h = 404 },
+	MED = { w = 390, h = 436 },
+	LARGE = { w = 440, h = 468 },
 }
 local PANEL_SIZE_ORDER = { "COMPACT", "MED", "LARGE" }
 local FARM_STANCES = { "ABOVE", "BEHIND", "ORBIT", "GROUND" }
@@ -161,51 +161,51 @@ local TABS = { "FARM", "QUESTS", "COMBAT", "VISUALS", "SYSTEM" }
 local PALETTES = {
 	{
 		name = "LIMITLESS_GOJO",
-		accent = Color3.fromRGB(70, 235, 255),
-		secondary = Color3.fromRGB(224, 64, 251),
-		panel = Color3.fromRGB(22, 13, 44),
-		active = Color3.fromRGB(58, 28, 108),
-		surface = Color3.fromRGB(13, 8, 28),
+		accent = Color3.fromRGB(115, 245, 255),
+		secondary = Color3.fromRGB(235, 95, 255),
+		panel = Color3.fromRGB(26, 15, 52),
+		active = Color3.fromRGB(72, 34, 132),
+		surface = Color3.fromRGB(12, 8, 26),
 	},
 	{
 		name = "HOLLOW_PURPLE",
-		accent = Color3.fromRGB(215, 110, 255),
-		secondary = Color3.fromRGB(64, 196, 255),
-		panel = Color3.fromRGB(26, 12, 46),
-		active = Color3.fromRGB(76, 26, 118),
-		surface = Color3.fromRGB(15, 7, 28),
+		accent = Color3.fromRGB(228, 135, 255),
+		secondary = Color3.fromRGB(95, 215, 255),
+		panel = Color3.fromRGB(32, 14, 56),
+		active = Color3.fromRGB(92, 32, 142),
+		surface = Color3.fromRGB(14, 7, 26),
 	},
 	{
 		name = "SIX_EYES_CYAN",
-		accent = Color3.fromRGB(0, 240, 255),
-		secondary = Color3.fromRGB(140, 90, 255),
-		panel = Color3.fromRGB(12, 22, 42),
-		active = Color3.fromRGB(20, 62, 96),
-		surface = Color3.fromRGB(8, 14, 28),
+		accent = Color3.fromRGB(65, 245, 255),
+		secondary = Color3.fromRGB(170, 115, 255),
+		panel = Color3.fromRGB(14, 28, 52),
+		active = Color3.fromRGB(24, 78, 118),
+		surface = Color3.fromRGB(8, 14, 26),
 	},
 	{
 		name = "UCHIHA_CRIMSON",
-		accent = Color3.fromRGB(255, 65, 115),
-		secondary = Color3.fromRGB(185, 70, 255),
-		panel = Color3.fromRGB(28, 13, 30),
-		active = Color3.fromRGB(76, 22, 54),
+		accent = Color3.fromRGB(255, 95, 135),
+		secondary = Color3.fromRGB(205, 95, 255),
+		panel = Color3.fromRGB(36, 15, 38),
+		active = Color3.fromRGB(96, 28, 68),
 		surface = Color3.fromRGB(16, 8, 18),
 	},
 	{
 		name = "KURAMA_AMBER",
-		accent = Color3.fromRGB(255, 175, 55),
-		secondary = Color3.fromRGB(255, 75, 130),
-		panel = Color3.fromRGB(32, 18, 16),
-		active = Color3.fromRGB(82, 42, 22),
+		accent = Color3.fromRGB(255, 195, 85),
+		secondary = Color3.fromRGB(255, 95, 145),
+		panel = Color3.fromRGB(40, 22, 18),
+		active = Color3.fromRGB(102, 52, 26),
 		surface = Color3.fromRGB(18, 10, 10),
 	},
 }
 
 local HUD_STYLES = {
-	{ name = "GOJO_GLASS", corner = 12, btnCorner = 7, stroke = 1.6, bgTrans = 0.04, panelTrans = 0.14 },
-	{ name = "LIMITLESS_NEON", corner = 16, btnCorner = 9, stroke = 2.2, bgTrans = 0.02, panelTrans = 0.10 },
-	{ name = "VOID_STEALTH", corner = 5, btnCorner = 4, stroke = 1.0, bgTrans = 0.08, panelTrans = 0.22 },
-	{ name = "FROST_HUD", corner = 18, btnCorner = 10, stroke = 1.3, bgTrans = 0.24, panelTrans = 0.30 },
+	{ name = "GOJO_SOLID", corner = 12, btnCorner = 7, stroke = 1.8, bgTrans = 0.0, panelTrans = 0.0 },
+	{ name = "LIMITLESS_NEON", corner = 16, btnCorner = 9, stroke = 2.3, bgTrans = 0.0, panelTrans = 0.04 },
+	{ name = "VOID_STEALTH", corner = 5, btnCorner = 4, stroke = 1.2, bgTrans = 0.0, panelTrans = 0.08 },
+	{ name = "FROST_HUD", corner = 18, btnCorner = 10, stroke = 1.5, bgTrans = 0.10, panelTrans = 0.16 },
 }
 
 local Config = {
@@ -219,7 +219,7 @@ local Config = {
 	StanceIndex = 1,
 	FarmDistance = 8,
 	FarmSpeed = 120,
-	PanelIndex = 2, -- Opens straight to Sea 1; cycle 0/1/2/3
+	PanelIndex = 2,
 	ESP_NPC = false,
 	ESP_Boss = true,
 	ESP_Event = true,
@@ -230,7 +230,7 @@ local Config = {
 	SizeIndex = 1,
 	Optimised = false,
 	YTMode = false,
-	ActiveTab = "QUESTS", -- Keeps progression & codes immediately visible on open
+	ActiveTab = "FARM",
 	ModuleStates = {},
 }
 
@@ -240,11 +240,11 @@ for category, list in pairs(FeatureMatrix) do
 	end
 end
 
-local WHITE = Color3.fromRGB(248, 250, 255)
-local SOFT_TEXT = Color3.fromRGB(214, 206, 240)
-local MUTED = Color3.fromRGB(165, 155, 205)
-local GREEN = Color3.fromRGB(95, 255, 185)
-local AMBER = Color3.fromRGB(255, 210, 95)
+local WHITE = Color3.fromRGB(255, 255, 255)
+local SOFT_TEXT = Color3.fromRGB(238, 234, 255)
+local INK_STROKE = Color3.fromRGB(8, 4, 22)
+local GREEN = Color3.fromRGB(115, 255, 195)
+local AMBER = Color3.fromRGB(255, 220, 110)
 
 local function resolveGuiParent()
 	if typeof(gethui) == "function" then
@@ -296,6 +296,12 @@ end
 local function make(className, props, parent)
 	local obj = Instance.new(className)
 	for k, v in pairs(props or {}) do obj[k] = v end
+	if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+		if obj.TextStrokeTransparency == 0 or props == nil or props.TextStrokeTransparency == nil then
+			obj.TextStrokeColor3 = INK_STROKE
+			obj.TextStrokeTransparency = 0.12
+		end
+	end
 	obj.Parent = parent
 	return obj
 end
@@ -350,10 +356,8 @@ local function findNearestTarget()
 	local myChar = LocalPlayer.Character
 	local myRoot = getRoot(myChar)
 	if not myRoot then return nil end
-
 	local mode = FARM_MODES[Config.FarmModeIndex] or "QUEST+MOB"
 	local bestModel, bestRoot, bestScore = nil, nil, math.huge
-
 	for _, obj in ipairs(Workspace:GetDescendants()) do
 		if obj:IsA("Model") and obj ~= myChar then
 			local hum = obj:FindFirstChildOfClass("Humanoid")
@@ -363,15 +367,11 @@ local function findNearestTarget()
 				local score = dist
 				local isEv = isEventName(obj.Name)
 				local isBs = isBossName(obj.Name)
-
 				if mode == "NARUTO_SASUKE" and not isEv then score += 5000
 				elseif mode == "BOSS" and not isBs then score += 3000
 				elseif mode == "RAID_TOWER" and not isBs and not isEv then score += 2500
 				elseif Config.EventPriority and isEv then score -= 350 end
-
-				if score < bestScore then
-					bestScore = score; bestModel = obj; bestRoot = root
-				end
+				if score < bestScore then bestScore = score; bestModel = obj; bestRoot = root end
 			end
 		end
 	end
@@ -387,10 +387,7 @@ local function triggerPromptsAndQuests()
 			if p and (p.Position - myRoot.Position).Magnitude <= 24 then
 				pcall(function()
 					if fireproximityprompt then fireproximityprompt(desc)
-					else
-						desc:InputHoldBegin()
-						task.delay(0.05, function() pcall(function() desc:InputHoldEnd() end) end)
-					end
+					else desc:InputHoldBegin(); task.delay(0.05, function() pcall(function() desc:InputHoldEnd() end) end) end
 				end)
 			end
 		end
@@ -409,10 +406,7 @@ local function collectNearbyDrops()
 				or string.find(n, "halo", 1, true) or string.find(n, "demonite", 1, true) then
 				if (obj.Position - myRoot.Position).Magnitude <= 95 then
 					pcall(function()
-						if firetouchinterest then
-							firetouchinterest(myRoot, obj, 0)
-							firetouchinterest(myRoot, obj, 1)
-						end
+						if firetouchinterest then firetouchinterest(myRoot, obj, 0); firetouchinterest(myRoot, obj, 1) end
 					end)
 				end
 			end
@@ -433,9 +427,7 @@ local function fireCombatRotation(now)
 		lastAttackTime = now
 		pcall(function()
 			VirtualInputManager:SendMouseButtonEvent(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5, 0, true, game, 0)
-			task.delay(0.02, function()
-				pcall(function() VirtualInputManager:SendMouseButtonEvent(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5, 0, false, game, 0) end)
-			end)
+			task.delay(0.02, function() pcall(function() VirtualInputManager:SendMouseButtonEvent(Camera.ViewportSize.X * 0.5, Camera.ViewportSize.Y * 0.5, 0, false, game, 0) end) end)
 		end)
 	end
 	if Config.AutoSkills and (now - lastSkillTime >= 1.1) then
@@ -473,9 +465,7 @@ local function clearESP()
 end
 
 local function updateESP()
-	if Config.YTMode or not (Config.ESP_NPC or Config.ESP_Boss or Config.ESP_Event) then
-		clearESP(); return
-	end
+	if Config.YTMode or not (Config.ESP_NPC or Config.ESP_Boss or Config.ESP_Event) then clearESP(); return end
 	local myChar = LocalPlayer.Character
 	local myRoot = getRoot(myChar)
 	if not myRoot then return end
@@ -494,8 +484,8 @@ local function updateESP()
 						bb = Instance.new("BillboardGui")
 						bb.Size = UDim2.fromOffset(162, 22); bb.StudsOffset = Vector3.new(0, 3.2, 0); bb.AlwaysOnTop = true; bb.Parent = root
 						local lbl = Instance.new("TextLabel")
-						lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 0.25; lbl.BackgroundColor3 = PALETTES[Config.PaletteIndex].surface
-						lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 9; lbl.Parent = bb
+						lbl.Size = UDim2.fromScale(1, 1); lbl.BackgroundTransparency = 0.15; lbl.BackgroundColor3 = PALETTES[Config.PaletteIndex].surface
+						lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 9; lbl.TextStrokeColor3 = INK_STROKE; lbl.TextStrokeTransparency = 0.1; lbl.Parent = bb
 						Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 5)
 						espBillboards[obj] = bb
 					end
@@ -510,18 +500,14 @@ local function updateESP()
 			end
 		end
 	end
-	for m, bb in pairs(espBillboards) do
-		if not active[m] then pcall(function() bb:Destroy() end); espBillboards[m] = nil end
-	end
+	for m, bb in pairs(espBillboards) do if not active[m] then pcall(function() bb:Destroy() end); espBillboards[m] = nil end end
 end
 
 local function applyOptimisation(enabled)
 	Config.Optimised = enabled
 	pcall(function() if setfpscap then setfpscap(enabled and 120 or 60) end end)
 	if enabled then
-		if not savedVisualState.captured then
-			savedVisualState.captured = true; savedVisualState.shadows = Lighting.GlobalShadows; savedVisualState.brightness = Lighting.Brightness
-		end
+		if not savedVisualState.captured then savedVisualState.captured = true; savedVisualState.shadows = Lighting.GlobalShadows; savedVisualState.brightness = Lighting.Brightness end
 		pcall(function() Lighting.GlobalShadows = false; Lighting.Brightness = 1.5 end)
 	elseif savedVisualState.captured then
 		pcall(function() Lighting.GlobalShadows = savedVisualState.shadows; Lighting.Brightness = savedVisualState.brightness end)
@@ -539,34 +525,42 @@ end
 local gui = make("ScreenGui", { Name = "CyberVEX_SailorPiece", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 50 }, guiParent)
 
 local floating = make("TextButton", {
-	Size = UDim2.fromOffset(56, 40), Position = UDim2.fromOffset(12, 200),
+	Size = UDim2.fromOffset(60, 42), Position = UDim2.fromOffset(12, 200),
 	BackgroundColor3 = PALETTES[1].panel, Text = "VEX", TextColor3 = PALETTES[1].accent,
-	Font = Enum.Font.GothamBlack, TextSize = 12, AutoButtonColor = false, Visible = true, ZIndex = 10,
+	Font = Enum.Font.GothamBlack, TextSize = 13, AutoButtonColor = false, Visible = true, ZIndex = 10,
 }, gui)
 addCorner(floating, 8, "btn"); addStroke(floating, PALETTES[1].accent, 1.8, "accent")
 registerTheme(floating, "panel"); registerTheme(floating, "accent")
 
 local main = make("Frame", {
-	Size = UDim2.fromOffset(PANEL_SIZES.COMPACT.w, PANEL_SIZES.COMPACT.h), Position = UDim2.fromOffset(140, 62),
+	Size = UDim2.fromOffset(PANEL_SIZES.COMPACT.w, PANEL_SIZES.COMPACT.h), Position = UDim2.fromOffset(145, 58),
 	BackgroundColor3 = PALETTES[1].surface, BorderSizePixel = 0, ClipsDescendants = true, Visible = false, ZIndex = 9,
 }, gui)
-addCorner(main, 12, "panel"); addStroke(main, PALETTES[1].accent, 1.6, "accent")
+addCorner(main, 12, "panel"); addStroke(main, PALETTES[1].accent, 1.8, "accent")
 registerTheme(main, "surface")
 
-local bgGrad = Instance.new("UIGradient")
-bgGrad.Rotation = 135
-bgGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 12, 52)),
-	ColorSequenceKeypoint.new(0.55, Color3.fromRGB(16, 18, 42)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(64, 16, 86)),
-})
-bgGrad.Parent = main
+-- Gojo portrait slot (if rbxassetid is set) + Limitless Six-Eyes emblem card
+local gojoBanner = make("Frame", {
+	Size = UDim2.new(1, -12, 0, 56), Position = UDim2.fromOffset(6, 70),
+	BackgroundColor3 = PALETTES[1].panel, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 10,
+}, main)
+addCorner(gojoBanner, 8, "btn"); addStroke(gojoBanner, PALETTES[1].secondary, 1.2, nil)
+registerTheme(gojoBanner, "panel")
 
 if GOJO_IMAGE_ASSET_ID ~= "" then
-	local gojoArt = make("ImageLabel", {
-		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-		Image = GOJO_IMAGE_ASSET_ID, ImageTransparency = 0.78, ScaleType = Enum.ScaleType.Crop, ZIndex = 9,
-	}, main)
+	make("ImageLabel", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.25,
+		Image = GOJO_IMAGE_ASSET_ID, ScaleType = Enum.ScaleType.Crop, ZIndex = 10,
+	}, gojoBanner)
+else
+	local eyeLeft = make("Frame", { Size = UDim2.fromOffset(22, 10), Position = UDim2.new(0.5, -30, 0.5, -12), BackgroundColor3 = PALETTES[1].accent, BorderSizePixel = 0, ZIndex = 11 }, gojoBanner)
+	addCorner(eyeLeft, 99, nil); registerTheme(eyeLeft, "accent")
+	local eyeRight = make("Frame", { Size = UDim2.fromOffset(22, 10), Position = UDim2.new(0.5, 8, 0.5, -12), BackgroundColor3 = PALETTES[1].accent, BorderSizePixel = 0, ZIndex = 11 }, gojoBanner)
+	addCorner(eyeRight, 99, nil); registerTheme(eyeRight, "accent")
+	make("TextLabel", {
+		Size = UDim2.new(1, 0, 0, 18), Position = UDim2.new(0, 0, 1, -22), BackgroundTransparency = 1,
+		Text = "GOJO // SIX EYES · LIMITLESS", TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 10, ZIndex = 11,
+	}, gojoBanner)
 end
 
 local header = make("Frame", { Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = PALETTES[1].panel, BorderSizePixel = 0, ZIndex = 11 }, main)
@@ -574,7 +568,7 @@ registerTheme(header, "panel")
 
 local titleLbl = make("TextLabel", {
 	Size = UDim2.new(0.62, 0, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1,
-	Text = "VEX // LIMITLESS N×S", TextColor3 = PALETTES[1].accent, Font = Enum.Font.GothamBlack, TextSize = 11,
+	Text = "VEX // GOJO N×S", TextColor3 = PALETTES[1].accent, Font = Enum.Font.GothamBlack, TextSize = 11,
 	TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 11,
 }, header)
 registerTheme(titleLbl, "accent")
@@ -615,7 +609,7 @@ for i, name in ipairs(TABS) do
 	tabButtons[name] = tb
 
 	local pg = make("ScrollingFrame", {
-		Name = "Page_" .. name, Size = UDim2.new(1, -12, 1, -74), Position = UDim2.fromOffset(6, 70),
+		Name = "Page_" .. name, Size = UDim2.new(1, -12, 1, -138), Position = UDim2.fromOffset(6, 132),
 		BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = PALETTES[1].accent,
 		CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = (name == Config.ActiveTab), ZIndex = 11,
 	}, main)
@@ -627,7 +621,7 @@ end
 local function addToggle(parent, label, initial, order, onChange)
 	local val = initial
 	local btn = make("TextButton", {
-		Size = UDim2.new(1, -4, 0, 28), BackgroundColor3 = val and PALETTES[1].active or PALETTES[1].panel,
+		Size = UDim2.new(1, -4, 0, 29), BackgroundColor3 = val and PALETTES[1].active or PALETTES[1].panel,
 		Text = string.format("  %s : %s", label, val and "ON" or "OFF"),
 		TextColor3 = val and PALETTES[1].accent or SOFT_TEXT, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order, ZIndex = 11,
 	}, parent)
@@ -645,7 +639,7 @@ end
 
 local function addAction(parent, label, order, onClick)
 	local btn = make("TextButton", {
-		Size = UDim2.new(1, -4, 0, 28), BackgroundColor3 = PALETTES[1].panel,
+		Size = UDim2.new(1, -4, 0, 29), BackgroundColor3 = PALETTES[1].panel,
 		Text = "  " .. label, TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order, ZIndex = 11,
 	}, parent)
 	addCorner(btn, 6, "btn"); addStroke(btn, PALETTES[1].accent, 1.1, "accent")
@@ -667,16 +661,15 @@ addToggle(farmPage, "AUTO ATTACK", Config.AutoAttack, 6, function(v) Config.Auto
 addToggle(farmPage, "AUTO SKILLS (ZXCVF)", Config.AutoSkills, 7, function(v) Config.AutoSkills = v end)
 addToggle(farmPage, "AUTO COLLECT DROPS", Config.AutoCollect, 8, function(v) Config.AutoCollect = v end)
 
--- ================= TAB 2: QUESTS (FULL VISIBILITY) =================
+-- ================= TAB 2: QUESTS =================
 local questPage = tabPages.QUESTS
 local panelCycleBtn = addAction(questPage, "PANEL : " .. PROGRESSION_PANELS[Config.PanelIndex].id, 1, nil)
 
 local panelBody = make("TextLabel", {
 	Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundColor3 = PALETTES[1].surface, BackgroundTransparency = 0.12,
+	BackgroundColor3 = PALETTES[1].surface, BackgroundTransparency = 0.0,
 	TextColor3 = WHITE, Font = Enum.Font.Gotham, TextSize = 9.5, TextWrapped = true,
-	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-	LayoutOrder = 2, ZIndex = 11,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 2, ZIndex = 11,
 }, questPage)
 addCorner(panelBody, 7, "btn"); addStroke(panelBody, PALETTES[1].accent, 1.1, "accent")
 make("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, panelBody)
@@ -684,12 +677,11 @@ registerTheme(panelBody, "surface")
 
 local panelChecklist = make("TextLabel", {
 	Size = UDim2.new(1, -4, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundColor3 = PALETTES[1].panel, BackgroundTransparency = 0.10,
+	BackgroundColor3 = PALETTES[1].panel, BackgroundTransparency = 0.0,
 	TextColor3 = AMBER, Font = Enum.Font.GothamBold, TextSize = 9, TextWrapped = true,
-	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-	LayoutOrder = 3, ZIndex = 11,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, LayoutOrder = 3, ZIndex = 11,
 }, questPage)
-addCorner(panelChecklist, 7, "btn"); addStroke(panelChecklist, PALETTES[1].secondary or PALETTES[1].accent, 1.0, nil)
+addCorner(panelChecklist, 7, "btn"); addStroke(panelChecklist, PALETTES[1].secondary, 1.0, nil)
 make("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, panelChecklist)
 registerTheme(panelChecklist, "panel")
 
@@ -701,15 +693,9 @@ local function refreshProgressionPanel()
 end
 refreshProgressionPanel()
 
-track(panelCycleBtn.Activated:Connect(function()
-	Config.PanelIndex = (Config.PanelIndex % #PROGRESSION_PANELS) + 1
-	refreshProgressionPanel()
-end))
-
+track(panelCycleBtn.Activated:Connect(function() Config.PanelIndex = (Config.PanelIndex % #PROGRESSION_PANELS) + 1; refreshProgressionPanel() end))
 addAction(questPage, "TRIGGER NEARBY QUEST PROMPTS", 4, triggerPromptsAndQuests)
-addAction(questPage, "PRINT DEC 2026 CODES TO F9", 5, function()
-	print("[CyberVEX:SailorPiece] Codes -> " .. table.concat(REDEEM_CODES, ", "))
-end)
+addAction(questPage, "PRINT DEC 2026 CODES TO F9", 5, function() print("[CyberVEX:SailorPiece] Codes -> " .. table.concat(REDEEM_CODES, ", ")) end)
 
 -- ================= TAB 3: COMBAT & MATRIX =================
 local combatPage = tabPages.COMBAT
@@ -774,9 +760,7 @@ local function applyLookVisuals(animate)
 		end
 	end
 	for _, obj in ipairs(styledSurfaces) do
-		if obj and obj.Parent then
-			TweenService:Create(obj, tInfo, { BackgroundColor3 = pal.surface }):Play()
-		end
+		if obj and obj.Parent then TweenService:Create(obj, tInfo, { BackgroundColor3 = pal.surface }):Play() end
 	end
 	for _, obj in ipairs(styledAccents) do
 		if obj and obj.Parent then
@@ -828,10 +812,7 @@ local function openPanel()
 	local now = os.clock()
 	if now - lastToggleTime < 0.25 then return end
 	lastToggleTime = now
-	if not Config.YTMode then
-		main.Visible = true; floating.Visible = false
-		clampToViewport(main, main.Position.X.Offset, main.Position.Y.Offset)
-	end
+	if not Config.YTMode then main.Visible = true; floating.Visible = false; clampToViewport(main, main.Position.X.Offset, main.Position.Y.Offset) end
 end
 
 local function minimizePanel()
@@ -839,10 +820,7 @@ local function minimizePanel()
 	if now - lastToggleTime < 0.25 then return end
 	lastToggleTime = now
 	main.Visible = false
-	if not Config.YTMode then
-		floating.Visible = true
-		clampToViewport(floating, floating.Position.X.Offset, floating.Position.Y.Offset)
-	end
+	if not Config.YTMode then floating.Visible = true; clampToViewport(floating, floating.Position.X.Offset, floating.Position.Y.Offset) end
 end
 
 track(minBtn.Activated:Connect(minimizePanel))
@@ -936,4 +914,4 @@ RunService:BindToRenderStep("CyberVEX_SailorStep", Enum.RenderPriority.Camera.Va
 	if now - lastEsp >= 0.4 then lastEsp = now; pcall(updateESP) end
 end)
 
-print("[CyberVEX:SailorPiece] Gojo Limitless HUD loaded.")
+print("[CyberVEX:SailorPiece] Gojo High-Contrast HUD loaded.")
